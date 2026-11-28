@@ -5,6 +5,18 @@ import '../modules/home/views/home_view.dart';
 import '../modules/new_chat/views/new_chat_view.dart';
 import '../modules/notifications/views/notifications_view.dart';
 import '../modules/splash/views/splash_view.dart';
+import '../modules/generic/views/generic_view.dart';
+import '../modules/create_account/views/create_account_view.dart';
+import '../modules/login/views/login_view.dart';
+import '../modules/onboarding/views/onboarding_view.dart';
+import '../modules/reset_password/bindings/reset_password_binding.dart';
+import '../modules/reset_password/views/reset_password_view.dart';
+import '../modules/splash/views/splash_view.dart';
+import '../modules/verification_code/bindings/verification_code_binding.dart';
+import '../modules/verification_code/views/verification_code_view.dart';
+import '../modules/verify_email/bindings/verify_email_binding.dart';
+import '../modules/verify_email/views/verify_email_view.dart';
+import '../features/generic/generic_view.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -12,6 +24,7 @@ class AppRoutes {
   static const login = '/login';
   static const onboarding = '/onboarding';
   static const createAccount = '/create-account';
+  static const verifyEmail = '/verify-email';
   static const forgetPassword = '/forget-password';
   static const verificationCode = '/verification-code';
   static const resetPassword = '/reset-password';
@@ -33,11 +46,29 @@ class AppRoutes {
   static const privacy = '/privacy';
 
   static final pages = <GetPage<dynamic>>[
+    GetPage(name: splash, page: () => const SplashView()),
+    GetPage(name: onboarding, page: () => const OnboardingView()),
+    GetPage(name: createAccount, page: () => const CreateAccountView()),
     GetPage(
-      name: splash,
-      page: () => const SplashView(),
+      name: verifyEmail,
+      page: () => const VerifyEmailView(),
+      binding: VerifyEmailBinding(),
     ),
+    GetPage(name: login, page: () => const LoginView()),
     GetPage(name: forgetPassword, page: () => const GenericView()),
+    GetPage(
+      name: verificationCode,
+      page: () => const VerificationCodeView(),
+      binding: VerificationCodeBinding(),
+    ),
+    GetPage(name: home, page: () => const GenericView()),
+    GetPage(
+      name: resetPassword,
+      page: () => const ResetPasswordView(),
+      binding: ResetPasswordBinding(),
+    ),
+    GetPage(name: aiChat, page: () => const GenericView()),
+    GetPage(name: newChat, page: () => const GenericView()),
     GetPage(name: verificationCode, page: () => const GenericView()),
     GetPage(
       name: home,

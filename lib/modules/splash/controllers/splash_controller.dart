@@ -1,22 +1,24 @@
 import 'dart:async';
+
 import 'package:get/get.dart';
 
 import '../../../routes/app_routes.dart';
 
 class SplashController extends GetxController {
-  Timer? _timer;
+  Timer? _navigationTimer;
 
   @override
-  void onInit() {
-    super.onInit();
-    _timer = Timer(const Duration(seconds: 2), () {
-      Get.offNamed(AppRoutes.home);
-    });
+  void onReady() {
+    super.onReady();
+    _navigationTimer = Timer(
+      const Duration(milliseconds: 1200),
+      () => Get.offAllNamed(AppRoutes.onboarding),
+    );
   }
 
   @override
   void onClose() {
-    _timer?.cancel();
+    _navigationTimer?.cancel();
     super.onClose();
   }
 }
