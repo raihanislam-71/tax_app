@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 
+import '../../../core/utils/app_snackbar.dart';
+import '../../../core/utils/app_validators.dart';
 import '../../../routes/app_routes.dart';
 
 class CreateAccountController extends GetxController {
@@ -29,18 +31,21 @@ class CreateAccountController extends GetxController {
     required String password,
     required String confirmPassword,
   }) {
-    final fields = [fullName, email, phoneNumber, password, confirmPassword];
-    if (fields.any((field) => field.trim().isEmpty)) {
-      Get.snackbar('Create account', 'Please complete all fields.');
+    final error = AppValidators.validateRequired(fullName, 'full name') ??
+        AppValidators.validateEmail(email) ??
+        AppValidators.validatePhone(phoneNumber) ??
+        AppValidators.validatePassword(password) ??
+        AppValidators.validateConfirmPassword(confirmPassword, password);
+    if (error != null) {
+      AppSnackbar.showError(title: 'Create account', message: error);
       return;
     }
-    if (password != confirmPassword) {
-      Get.snackbar('Create account', 'Passwords do not match.');
-      return;
-    }
+    AppSnackbar.showSuccess(
+      title: 'Create account',
+      message: 'Account created! Please verify your email.',
+    );
     Get.toNamed(AppRoutes.verifyEmail, arguments: email.trim());
   }
 
   void openLogin() => Get.offNamed(AppRoutes.login);
-
 }

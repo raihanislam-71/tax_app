@@ -16,7 +16,10 @@ class AppBinding extends Bindings {
     Get.lazyPut<SplashController>(() => SplashController(), fenix: true);
     Get.lazyPut<HomeController>(() => HomeController(), fenix: true);
     Get.lazyPut<OnboardingController>(() => OnboardingController(), fenix: true);
-    Get.lazyPut<CreateAccountController>(() => CreateAccountController());
+    Get.lazyPut<CreateAccountController>(
+      () => CreateAccountController(),
+      fenix: true,
+    );
     Get.lazyPut<NotificationsController>(() => NotificationsController(), fenix: true,);
     Get.lazyPut<AiChatController>(() => AiChatController(), fenix: true);
     Get.lazyPut<NewChatController>(() => NewChatController(), fenix: true);

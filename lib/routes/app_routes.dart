@@ -3,6 +3,7 @@ import '../modules/ai_chat/views/ai_chat_view.dart';
 import '../modules/generic/generic_view.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/new_chat/views/new_chat_view.dart';
+import '../modules/notifications/views/notification_updates_view.dart';
 import '../modules/notifications/views/notifications_view.dart';
 import '../modules/splash/views/splash_view.dart';
 import '../modules/create_account/views/create_account_view.dart';
@@ -10,7 +11,6 @@ import '../modules/login/views/login_view.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/reset_password/bindings/reset_password_binding.dart';
 import '../modules/reset_password/views/reset_password_view.dart';
-import '../modules/splash/views/splash_view.dart';
 import '../modules/verification_code/bindings/verification_code_binding.dart';
 import '../modules/verification_code/views/verification_code_view.dart';
 import '../modules/verify_email/bindings/verify_email_binding.dart';
@@ -37,6 +37,7 @@ class AppRoutes {
   static const categories = '/categories';
   static const articles = '/articles';
   static const notifications = '/notifications';
+  static const notificationUpdates = '/notification-updates';
   static const savedArticles = '/saved-articles';
   static const profile = '/profile';
   static const editProfile = '/edit-profile';
@@ -59,20 +60,15 @@ class AppRoutes {
       page: () => const VerificationCodeView(),
       binding: VerificationCodeBinding(),
     ),
-    GetPage(name: home, page: () => const GenericView()),
     GetPage(
       name: resetPassword,
       page: () => const ResetPasswordView(),
       binding: ResetPasswordBinding(),
     ),
-    GetPage(name: aiChat, page: () => const GenericView()),
-    GetPage(name: newChat, page: () => const GenericView()),
-    GetPage(name: verificationCode, page: () => const GenericView()),
     GetPage(
       name: home,
       page: () => const HomeView(),
     ),
-    GetPage(name: resetPassword, page: () => const GenericView()),
     GetPage(name: aiChat, page: () => const AiChatView()),
     GetPage(name: newChat, page: () => const NewChatView()),
     GetPage(name: chatHistory, page: () => const GenericView()),
@@ -85,6 +81,10 @@ class AppRoutes {
     GetPage(
       name: notifications,
       page: () => const NotificationsView(),
+    ),
+    GetPage(
+      name: notificationUpdates,
+      page: () => const NotificationUpdatesView(),
     ),
     GetPage(name: savedArticles, page: () => const GenericView()),
     GetPage(name: profile, page: () => const GenericView()),

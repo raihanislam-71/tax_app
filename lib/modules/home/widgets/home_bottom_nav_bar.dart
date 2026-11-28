@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import '../../../core/constants/app_colors.dart';
-import '../../../routes/app_routes.dart';
 
 class HomeBottomNavBar extends StatelessWidget {
   const HomeBottomNavBar({
@@ -72,14 +70,16 @@ class HomeBottomNavBar extends StatelessWidget {
             Positioned(
               top: -18,
               child: GestureDetector(
-                onTap: () => Get.toNamed(AppRoutes.aiChat),
+                onTap: () => onTap(4),
                 child: Container(
                   width: 56,
                   height: 56,
-                  decoration: const BoxDecoration(
-                    color: AppColors.darkBanner,
+                  decoration: BoxDecoration(
+                    color: currentIndex == 4
+                        ? AppColors.cyan
+                        : AppColors.darkBanner,
                     shape: BoxShape.circle,
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(
                         color: Color(0x330A2540),
                         blurRadius: 12,

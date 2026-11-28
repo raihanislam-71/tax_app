@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../controllers/onboarding_controller.dart';
 import '../widgets/onboarding_photo_collage.dart';
@@ -24,41 +25,54 @@ class OnboardingView extends GetView<OnboardingController> {
           child: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: Column(
-                    children: [
-                      const SizedBox(height: 30),
-                      _brand(),
-                      SizedBox(height: constraints.maxHeight * 0.12),
-                      const OnboardingPhotoCollage(),
-                      const SizedBox(height: 28),
-                      _headline(),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'TaxRelief AI guides your filing, discovers hidden\ndeductions, and keeps every document\norganized and stress-free.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Color(0xFF526078),
-                          fontSize: 13,
-                          height: 1.55,
-                        ),
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const SizedBox(height: 20),
+                          const AppLogo(
+                            assetPath: AppAssets.splashLogo,
+                            width: 155,
+                          ),
+                          SizedBox(height: constraints.maxHeight * 0.06),
+                          const OnboardingPhotoCollage(),
+                          const SizedBox(height: 26),
+                          _headline(),
+                          const SizedBox(height: 12),
+                          const Text(
+                            'TaxRelief AI guides your filing, discovers hidden\ndeductions, and keeps every document\norganized and stress-free.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Color(0xFF526078),
+                              fontSize: 13.5,
+                              height: 1.5,
+                            ),
+                          ),
+                          const SizedBox(height: 26),
+                          PrimaryButton(
+                            label: 'Get Started',
+                            height: 52,
+                            onPressed: controller.getStarted,
+                          ),
+                          const SizedBox(height: 8),
+                          TextButton(
+                            onPressed: controller.openLogin,
+                            child: const Text(
+                              'I already have an account',
+                              style: TextStyle(
+                                color: Color(0xFF7B8BA3),
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: constraints.maxHeight * 0.05),
+                        ],
                       ),
-                      const SizedBox(height: 26),
-                      PrimaryButton(
-                        label: 'Get Started',
-                        onPressed: controller.getStarted,
-                      ),
-                      SizedBox(height: 5,),
-                      TextButton(
-                        onPressed: controller.openLogin,
-                        child: const Text(
-                          'I already have an account',
-                          style: TextStyle(color: Color(0xFF8293B0), fontSize: 11),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                    ],
+                    ),
                   ),
                 );
               },
@@ -69,23 +83,6 @@ class OnboardingView extends GetView<OnboardingController> {
     );
   }
 
-  Widget _brand() => RichText(
-        text: const TextSpan(
-          style: TextStyle(fontSize: 23, fontWeight: FontWeight.w700),
-          children: [
-            TextSpan(
-              text: 'TaxRelief',
-              style: TextStyle(
-                color: AppColors.cyan,
-                fontStyle: FontStyle.italic,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
-            TextSpan(text: 'gpt.', style: TextStyle(color: AppColors.primary)),
-          ],
-        ),
-      );
-
   Widget _headline() => const Column(
         children: [
           Text(
@@ -94,9 +91,9 @@ class OnboardingView extends GetView<OnboardingController> {
             style: TextStyle(
               color: AppColors.primary,
               fontFamily: 'Georgia',
-              fontSize: 29,
+              fontSize: 30,
               fontWeight: FontWeight.bold,
-              height: 1,
+              height: 1.1,
             ),
           ),
           Text(
@@ -105,10 +102,10 @@ class OnboardingView extends GetView<OnboardingController> {
             style: TextStyle(
               color: AppColors.primary,
               fontFamily: 'Georgia',
-              fontSize: 27,
+              fontSize: 28,
               fontStyle: FontStyle.italic,
               fontWeight: FontWeight.bold,
-              height: 1,
+              height: 1.15,
             ),
           ),
         ],

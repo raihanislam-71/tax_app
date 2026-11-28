@@ -6,6 +6,8 @@ import '../models/notification_model.dart';
 
 class NotificationsController extends GetxController {
   int selectedFilterIndex = 0;
+  bool isSearchVisible = false;
+  String searchQuery = '';
 
   final List<String> filters = const [
     'All',
@@ -74,9 +76,38 @@ class NotificationsController extends GetxController {
   ];
 
   List<NotificationModel> get filteredNotifications {
-    if (selectedFilterIndex == 0) return notifications;
-    final category = filters[selectedFilterIndex];
-    return notifications.where((item) => item.category == category).toList();
+    var list = selectedFilterIndex == 0
+        ? notifications
+        : notifications
+            .where((item) => item.category == filters[selectedFilterIndex])
+            .toList();
+
+    final query = searchQuery.trim().toLowerCase();
+    if (query.isNotEmpty) {
+      list = list.where((item) {
+        return item.title.toLowerCase().contains(query) ||
+            item.description.toLowerCase().contains(query);
+      }).toList();
+    }
+    return list;
+  }
+
+  void toggleSearch() {
+    isSearchVisible = !isSearchVisible;
+    if (!isSearchVisible) searchQuery = '';
+    update();
+  }
+
+  void updateSearchQuery(String value) {
+    searchQuery = value;
+    update();
+  }
+
+  void markAllAsRead() {
+    notifications = notifications
+        .map((item) => item.isUnread ? item.copyWith(isUnread: false) : item)
+        .toList();
+    update();
   }
 
   void selectFilter(int index) {

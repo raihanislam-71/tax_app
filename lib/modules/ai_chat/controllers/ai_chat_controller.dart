@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 
-import '../../../routes/app_routes.dart';
+import '../../../core/utils/app_snackbar.dart';
 
 class AiChatController extends GetxController {
   bool isAgreed = false;
@@ -11,7 +11,16 @@ class AiChatController extends GetxController {
   }
 
   void startChatting() {
-    if (!isAgreed) return;
-    Get.toNamed(AppRoutes.newChat);
+    if (!isAgreed) {
+      AppSnackbar.showError(
+        title: 'AI Disclaimer',
+        message: 'Please agree to the AI Disclaimer to continue.',
+      );
+      return;
+    }
+    AppSnackbar.showSuccess(
+      title: 'AI Tax Assistant',
+      message: 'AI chat session started.',
+    );
   }
 }

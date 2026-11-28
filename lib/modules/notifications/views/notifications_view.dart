@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../routes/app_routes.dart';
 import '../controllers/notifications_controller.dart';
 import '../widgets/notification_card.dart';
 import '../widgets/notifications_header.dart';
@@ -25,9 +26,13 @@ class NotificationsView extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.fromLTRB(20, 12, 20, 14),
-                      child: NotificationsHeader(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+                      child: NotificationsHeader(
+                        onMarkAllRead: controller.markAllAsRead,
+                        onSearchTap: () =>
+                            Get.toNamed(AppRoutes.notificationUpdates),
+                      ),
                     ),
                     _buildFilterChips(controller),
                     const SizedBox(height: 14),
