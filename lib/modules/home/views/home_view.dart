@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
+import '../../new_chat/widgets/new_chat_body.dart';
 import '../controllers/home_controller.dart';
-import '../widgets/ask_question_section.dart';
 import '../widgets/home_bottom_nav_bar.dart';
-import '../widgets/home_header.dart';
-import '../widgets/recent_activities_section.dart';
-import '../widgets/tax_resources_section.dart';
-import '../widgets/trial_banner_card.dart';
+import '../widgets/home_tab_body.dart';
+import '../widgets/nav_tab_content.dart';
 
 class HomeView extends StatelessWidget {
   const HomeView({super.key});
@@ -32,42 +30,30 @@ class HomeView extends StatelessWidget {
                   fit: BoxFit.cover,
                 ),
               ),
-              SafeArea(
-                bottom: false,
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      HomeHeader(
-                        userName: controller.userName,
-                        notificationCount: controller.notificationCount,
-                      ),
-                      const SizedBox(height: 18),
-                      TrialBannerCard(
-                        timeRemaining: controller.trialRemaining,
-                      ),
-                      const SizedBox(height: 24),
-                      AskQuestionSection(
-                        textController: controller.questionController,
-                        suggestions: controller.suggestionChips,
-                        onSuggestionTap: controller.selectSuggestion,
-                        onSubmit: controller.submitQuestion,
-                      ),
-                      const SizedBox(height: 24),
-                      RecentActivitiesSection(
-                        activities: controller.recentActivities,
-                      ),
-                      const SizedBox(height: 24),
-                      TaxResourcesSection(
-                        categories: controller.resourceCategories,
-                        selectedCategoryIndex: controller.selectedCategoryIndex,
-                        onSelectCategory: controller.selectCategory,
-                        resources: controller.filteredResources,
-                      ),
-                    ],
+              IndexedStack(
+                index: controller.currentNavIndex,
+                children: [
+                  HomeTabBody(controller: controller),
+                  const NavTabContent(
+                    icon: Icons.receipt_long_outlined,
+                    title: 'Tax Services',
+                    subtitle:
+                        'Explore tax planning, deductions, and filing resources.',
                   ),
-                ),
+                  const NavTabContent(
+                    icon: Icons.description_outlined,
+                    title: 'Documents',
+                    subtitle:
+                        'Manage and review your uploaded tax documents.',
+                  ),
+                  const NavTabContent(
+                    icon: Icons.person_outline_rounded,
+                    title: 'Account',
+                    subtitle:
+                        'Manage your profile, preferences, and subscription.',
+                  ),
+                  const NewChatBody(),
+                ],
               ),
             ],
           ),

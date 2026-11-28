@@ -84,7 +84,7 @@ class HomeController extends GetxController {
   void submitQuestion() {
     final query = questionController.text.trim();
     if (query.isEmpty) {
-      Get.toNamed(AppRoutes.newChat);
+      changeNavIndex(4);
       return;
     }
     questionController.clear();
@@ -92,15 +92,9 @@ class HomeController extends GetxController {
   }
 
   void changeNavIndex(int index) {
+    if (currentNavIndex == index) return;
     currentNavIndex = index;
     update();
-    if (index == 1) {
-      Get.toNamed(AppRoutes.taxResources);
-    } else if (index == 2) {
-      Get.toNamed(AppRoutes.documents);
-    } else if (index == 3) {
-      Get.toNamed(AppRoutes.profile);
-    }
   }
 
   @override
