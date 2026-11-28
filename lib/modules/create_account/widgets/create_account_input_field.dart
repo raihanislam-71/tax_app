@@ -11,6 +11,8 @@ class CreateAccountInputField extends StatelessWidget {
     required this.controller,
     this.obscureText = false,
     this.onVisibilityPressed,
+    this.validator,
+    this.keyboardType,
   });
 
   final String label;
@@ -18,6 +20,8 @@ class CreateAccountInputField extends StatelessWidget {
   final TextEditingController controller;
   final bool obscureText;
   final VoidCallback? onVisibilityPressed;
+  final String? Function(String?)? validator;
+  final TextInputType? keyboardType;
 
   @override
   Widget build(BuildContext context) {
@@ -26,32 +30,39 @@ class CreateAccountInputField extends StatelessWidget {
       children: [
         Text(label, style: AppTextStyles.label.copyWith(fontSize: 11)),
         const SizedBox(height: 3),
-        SizedBox(
-          height: 44,
-          child: TextField(
-            controller: controller,
-            obscureText: obscureText,
-            style: const TextStyle(fontSize: 14, color: AppColors.primary),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: AppTextStyles.body.copyWith(fontSize: 13),
-              filled: true,
-              fillColor: AppColors.white,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-              suffixIcon: onVisibilityPressed == null
-                  ? null
-                  : IconButton(
-                      onPressed: onVisibilityPressed,
-                      padding: EdgeInsets.zero,
-                      icon: Icon(
-                        obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                        size: 17,
-                        color: AppColors.lightGrey,
-                      ),
-                    ),
-              enabledBorder: _border(),
-              focusedBorder: _border(AppColors.cyan),
+        TextFormField(
+          controller: controller,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          validator: validator,
+          style: const TextStyle(fontSize: 14, color: AppColors.primary),
+          decoration: InputDecoration(
+            isDense: true,
+            hintText: hint,
+            hintStyle: AppTextStyles.body.copyWith(fontSize: 13),
+            filled: true,
+            fillColor: AppColors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 14,
+              vertical: 12,
             ),
+            suffixIcon: onVisibilityPressed == null
+                ? null
+                : IconButton(
+                    onPressed: onVisibilityPressed,
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      obscureText
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 17,
+                      color: AppColors.lightGrey,
+                    ),
+                  ),
+            enabledBorder: _border(),
+            focusedBorder: _border(AppColors.cyan),
+            errorBorder: _border(AppColors.error),
+            focusedErrorBorder: _border(AppColors.error),
           ),
         ),
       ],
