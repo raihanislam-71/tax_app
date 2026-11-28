@@ -1,5 +1,10 @@
 import 'package:get/get.dart';
-import '../modules/generic/views/generic_view.dart';
+import '../modules/ai_chat/views/ai_chat_view.dart';
+import '../modules/generic/generic_view.dart';
+import '../modules/home/views/home_view.dart';
+import '../modules/new_chat/views/new_chat_view.dart';
+import '../modules/notifications/views/notifications_view.dart';
+import '../modules/splash/views/splash_view.dart';
 import '../modules/create_account/views/create_account_view.dart';
 import '../modules/login/views/login_view.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
@@ -10,7 +15,6 @@ import '../modules/verification_code/bindings/verification_code_binding.dart';
 import '../modules/verification_code/views/verification_code_view.dart';
 import '../modules/verify_email/bindings/verify_email_binding.dart';
 import '../modules/verify_email/views/verify_email_view.dart';
-import '../features/generic/generic_view.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -63,6 +67,14 @@ class AppRoutes {
     ),
     GetPage(name: aiChat, page: () => const GenericView()),
     GetPage(name: newChat, page: () => const GenericView()),
+    GetPage(name: verificationCode, page: () => const GenericView()),
+    GetPage(
+      name: home,
+      page: () => const HomeView(),
+    ),
+    GetPage(name: resetPassword, page: () => const GenericView()),
+    GetPage(name: aiChat, page: () => const AiChatView()),
+    GetPage(name: newChat, page: () => const NewChatView()),
     GetPage(name: chatHistory, page: () => const GenericView()),
     GetPage(name: upgrade, page: () => const GenericView()),
     GetPage(name: chooseSubscription, page: () => const GenericView()),
@@ -70,7 +82,10 @@ class AppRoutes {
     GetPage(name: taxResources, page: () => const GenericView()),
     GetPage(name: categories, page: () => const GenericView()),
     GetPage(name: articles, page: () => const GenericView()),
-    GetPage(name: notifications, page: () => const GenericView()),
+    GetPage(
+      name: notifications,
+      page: () => const NotificationsView(),
+    ),
     GetPage(name: savedArticles, page: () => const GenericView()),
     GetPage(name: profile, page: () => const GenericView()),
     GetPage(name: editProfile, page: () => const GenericView()),
