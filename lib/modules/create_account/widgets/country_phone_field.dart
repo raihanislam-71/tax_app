@@ -9,15 +9,18 @@ class CountryPhoneField extends StatelessWidget {
     required this.countryCode,
     required this.phoneController,
     required this.onCountryChanged,
+    this.validator,
   });
 
   final String countryCode;
   final TextEditingController phoneController;
   final ValueChanged<String> onCountryChanged;
+  final String? Function(String?)? validator;
 
   @override
   Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         PopupMenuButton<String>(
           onSelected: onCountryChanged,
@@ -47,21 +50,25 @@ class CountryPhoneField extends StatelessWidget {
         ),
         const SizedBox(width: 8),
         Expanded(
-          child: SizedBox(
-            height: 44,
-            child: TextField(
-              controller: phoneController,
-              keyboardType: TextInputType.phone,
-              style: const TextStyle(fontSize: 14, color: AppColors.primary),
-              decoration: InputDecoration(
-                hintText: '82 555 1234',
-                hintStyle: AppTextStyles.body.copyWith(fontSize: 13),
-                filled: true,
-                fillColor: AppColors.white,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-                enabledBorder: _border(),
-                focusedBorder: _border(AppColors.cyan),
+          child: TextFormField(
+            controller: phoneController,
+            keyboardType: TextInputType.phone,
+            validator: validator,
+            style: const TextStyle(fontSize: 14, color: AppColors.primary),
+            decoration: InputDecoration(
+              isDense: true,
+              hintText: '82 555 1234',
+              hintStyle: AppTextStyles.body.copyWith(fontSize: 13),
+              filled: true,
+              fillColor: AppColors.white,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 12,
               ),
+              enabledBorder: _border(),
+              focusedBorder: _border(AppColors.cyan),
+              errorBorder: _border(AppColors.error),
+              focusedErrorBorder: _border(AppColors.error),
             ),
           ),
         ),
