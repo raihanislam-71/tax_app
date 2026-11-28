@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 import '../features/generic/generic_view.dart';
-import '../features/splash/splash_view.dart';
 
 class AppRoutes {
   AppRoutes._();
@@ -29,7 +28,6 @@ class AppRoutes {
   static const privacy = '/privacy';
 
   static final pages = <GetPage<dynamic>>[
-    GetPage(name: splash, page: () => const SplashView()),
     GetPage(name: forgetPassword, page: () => const GenericView()),
     GetPage(name: verificationCode, page: () => const GenericView()),
     GetPage(name: home, page: () => const GenericView()),
