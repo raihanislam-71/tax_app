@@ -18,7 +18,7 @@ class TaxApp extends StatelessWidget {
       title: 'TaxRelief GPT',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      initialBinding: Appbinding(),
+      initialBinding: AppBinding(),
       initialRoute: AppRoutes.splash,
       getPages: AppRoutes.pages,
     );

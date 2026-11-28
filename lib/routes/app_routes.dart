@@ -5,7 +5,6 @@ import '../modules/home/views/home_view.dart';
 import '../modules/new_chat/views/new_chat_view.dart';
 import '../modules/notifications/views/notifications_view.dart';
 import '../modules/splash/views/splash_view.dart';
-import '../modules/generic/views/generic_view.dart';
 import '../modules/create_account/views/create_account_view.dart';
 import '../modules/login/views/login_view.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
@@ -16,7 +15,6 @@ import '../modules/verification_code/bindings/verification_code_binding.dart';
 import '../modules/verification_code/views/verification_code_view.dart';
 import '../modules/verify_email/bindings/verify_email_binding.dart';
 import '../modules/verify_email/views/verify_email_view.dart';
-import '../features/generic/generic_view.dart';
 
 class AppRoutes {
   AppRoutes._();
