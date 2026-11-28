@@ -9,45 +9,60 @@ class OnboardingPhotoCollage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 180,
+      width: 310,
+      height: 210,
       child: Stack(
-        alignment: Alignment.center,
+        alignment: Alignment.topCenter,
+        clipBehavior: Clip.none,
         children: [
           Positioned(
-            left: 0,
-            top: 0,
+            left: 6,
+            top: 22,
             child: Transform.rotate(
-              angle: -0.12,
-              child: _photo(AppAssets.onboardingPhotoLeft, 112, 145),
+              angle: -0.09,
+              child: _photo(AppAssets.onboardingPhotoLeft, 112, 156),
             ),
           ),
           Positioned(
-            right: 0,
-            top: 0,
+            right: 6,
+            top: 22,
             child: Transform.rotate(
-              angle: 0.12,
-              child: _photo(AppAssets.onboardingPhotoRight, 112, 145),
+              angle: 0.09,
+              child: _photo(AppAssets.onboardingPhotoRight, 112, 156),
             ),
           ),
-          _photo(AppAssets.onboardingPhotoMain, 136, 168),
+          Positioned(
+            top: 6,
+            child: _photo(
+              AppAssets.onboardingPhotoMain,
+              146,
+              194,
+              borderWidth: 3,
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _photo(String asset, double width, double height) {
+  Widget _photo(
+    String asset,
+    double width,
+    double height, {
+    double borderWidth = 2,
+  }) {
     return Container(
       width: width,
       height: height,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: AppColors.white, width: 2),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.white, width: borderWidth),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x22000000),
-            blurRadius: 8,
-            offset: Offset(0, 3),
+            color: Color(0x260A2540),
+            blurRadius: 14,
+            offset: Offset(0, 6),
           ),
         ],
       ),
