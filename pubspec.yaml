@@ -23,9 +23,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/images/
-    - assets/images/splash1/
-    - assets/images/splash2/
+    - assets/
+    - assets/splash1/
+    - assets/splash2/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
