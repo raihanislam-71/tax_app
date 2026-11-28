@@ -14,4 +14,7 @@ class AppColors {
   static const field = Color(0xFFF8FAFB);
   static const error = Color(0xFFDC5A5A);
   static const blue = Color(0xFF4255E2);
+  static const darkBanner = Color(0xFF0A1D24);
+  static const darkBannerGlow = Color(0xFF125A73);
+  static const gold = Color(0xFFE5A93B);
 }
