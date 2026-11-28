@@ -10,6 +10,7 @@ import '../modules/verification_code/bindings/verification_code_binding.dart';
 import '../modules/verification_code/views/verification_code_view.dart';
 import '../modules/verify_email/bindings/verify_email_binding.dart';
 import '../modules/verify_email/views/verify_email_view.dart';
+import '../features/generic/generic_view.dart';
 
 class AppRoutes {
   AppRoutes._();
