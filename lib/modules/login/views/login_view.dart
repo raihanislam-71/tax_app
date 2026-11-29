@@ -72,15 +72,11 @@ class _LoginViewState extends State<LoginView> {
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: Form(
                           key: _formKey,
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const SizedBox(height: 36),
-                              const AppLogo(
-                                width: 108,
-                                assetPath: AppAssets.splashLogo,
-                              ),
+                              const SizedBox(height: 32),
+                              const AppLogo(width: 132, assetPath: AppAssets.splashLogo),
                               const SizedBox(height: 32),
                               _welcomeHeading(),
                               const SizedBox(height: 24),
@@ -89,21 +85,18 @@ class _LoginViewState extends State<LoginView> {
                                 hint: 'Enter Your Email',
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,
-                                validator: (value) =>
-                                    AppValidators.validateEmail(value ?? ''),
+                                validator: (v) => AppValidators.validateEmail(v ?? ''),
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: 16),
                               LoginInputField(
                                 label: 'Password',
                                 hint: 'Enter Your Password',
                                 controller: _passwordController,
                                 obscureText: !loginController.isPasswordVisible,
-                                onVisibilityPressed:
-                                    loginController.togglePasswordVisibility,
-                                validator: (value) =>
-                                    AppValidators.validatePassword(value ?? ''),
+                                onVisibilityPressed: loginController.togglePasswordVisibility,
+                                validator: (v) => AppValidators.validatePassword(v ?? ''),
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 8),
                               Align(
                                 alignment: Alignment.centerRight,
                                 child: TextButton(
@@ -115,18 +108,19 @@ class _LoginViewState extends State<LoginView> {
                                   ),
                                   child: const Text(
                                     'Forgot password?',
-                                    style: TextStyle(color: AppColors.blue, fontSize: 10),
+                                    style: TextStyle(
+                                      color: AppColors.blue,
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 14),
-                              PrimaryButton(
-                                label: 'Log In',
-                                height: 42,
-                                onPressed: _submitLogin,
-                              ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 18),
+                              PrimaryButton(label: 'Log In', height: 52, onPressed: _submitLogin),
+                              const SizedBox(height: 16),
                               _registerPrompt(loginController),
+                              const SizedBox(height: 20),
                             ],
                           ),
                         ),
@@ -147,21 +141,12 @@ class _LoginViewState extends State<LoginView> {
         children: [
           Text(
             'WELCOME BACK',
-            style: TextStyle(
-              color: AppColors.cyan,
-              fontSize: 8,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.7,
-            ),
+            style: TextStyle(color: AppColors.cyan, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
           ),
-          SizedBox(height: 7),
+          SizedBox(height: 6),
           Text(
             'Log in to TaxRelief',
-            style: TextStyle(
-              color: AppColors.ink,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyle(color: AppColors.ink, fontSize: 24, fontWeight: FontWeight.w800),
           ),
         ],
       );
@@ -169,19 +154,12 @@ class _LoginViewState extends State<LoginView> {
   Widget _registerPrompt(LoginController loginController) => Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text(
-            "Don't have an account? ",
-            style: TextStyle(color: AppColors.grey, fontSize: 10),
-          ),
+          const Text("Don't have an account? ", style: TextStyle(color: AppColors.grey, fontSize: 14.5)),
           GestureDetector(
             onTap: loginController.openCreateAccount,
             child: const Text(
               'Register',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-              ),
+              style: TextStyle(color: AppColors.primary, fontSize: 14.5, fontWeight: FontWeight.w700),
             ),
           ),
         ],
