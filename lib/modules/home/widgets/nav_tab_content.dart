@@ -2,17 +2,31 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_colors.dart';
 
+class NavTabAction {
+  const NavTabAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+}
+
 class NavTabContent extends StatelessWidget {
   const NavTabContent({
     super.key,
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.actions = const [],
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
+  final List<NavTabAction> actions;
 
   @override
   Widget build(BuildContext context) {
@@ -79,6 +93,47 @@ class NavTabContent extends StatelessWidget {
                 ],
               ),
             ),
+            if (actions.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              for (final action in actions) ...[
+                InkWell(
+                  onTap: action.onTap,
+                  borderRadius: BorderRadius.circular(16),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(action.icon, color: AppColors.cyan, size: 20),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            action.label,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.ink,
+                            ),
+                          ),
+                        ),
+                        const Icon(
+                          Icons.chevron_right,
+                          color: AppColors.grey,
+                          size: 20,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+            ],
           ],
         ),
       ),

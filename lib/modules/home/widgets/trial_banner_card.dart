@@ -15,7 +15,9 @@ class TrialBannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return GestureDetector(
+      onTap: () => Get.toNamed(AppRoutes.trialEnded),
+      child: Container(
       width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
@@ -35,7 +37,7 @@ class TrialBannerCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Image.asset(
-            AppAssets.taxResource1,
+            AppAssets.goldCrown,
             width: 36,
             height: 36,
             fit: BoxFit.contain,
@@ -113,6 +115,7 @@ class TrialBannerCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
     );
   }
 }
