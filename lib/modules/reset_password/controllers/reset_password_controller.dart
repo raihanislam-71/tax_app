@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/utils/app_snackbar.dart';
+import '../../../core/utils/app_validators.dart';
 import '../../../routes/app_routes.dart';
 import '../models/reset_password_model.dart';
 import '../widgets/password_changed_dialog.dart';
@@ -34,21 +36,11 @@ class ResetPasswordController extends GetxController {
     required String newPassword,
     required String confirmPassword,
   }) {
-    if (currentPassword.isEmpty ||
-        newPassword.isEmpty ||
-        confirmPassword.isEmpty) {
-      Get.snackbar('Reset Password', 'Please fill in all password fields.');
-      return;
-    }
-    if (newPassword.length < 6) {
-      Get.snackbar(
-        'Reset Password',
-        'New password must be at least 6 characters.',
-      );
-      return;
-    }
-    if (newPassword != confirmPassword) {
-      Get.snackbar('Reset Password', 'New passwords do not match.');
+    final error = AppValidators.validatePassword(currentPassword) ??
+        AppValidators.validatePassword(newPassword) ??
+        AppValidators.validateConfirmPassword(confirmPassword, newPassword);
+    if (error != null) {
+      AppSnackbar.showError(title: 'Reset Password', message: error);
       return;
     }
 
