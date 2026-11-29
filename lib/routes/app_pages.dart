@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-
 import '../modules/ai_chat/views/ai_chat_view.dart';
 import '../modules/ai_chat_conversation/views/ai_chat_conversation_view.dart';
 import '../modules/articles/views/article_details_view.dart';
@@ -27,7 +26,6 @@ import '../modules/fax/views/select_fax_document_view.dart';
 import '../modules/fax/views/send_fax_view.dart';
 import '../modules/fax/views/sending_fax_view.dart';
 import '../modules/fax_history/bindings/fax_history_binding.dart';
-import '../modules/fax_history/views/fax_history_view.dart';
 import '../modules/generic/generic_view.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/login/views/login_view.dart';
