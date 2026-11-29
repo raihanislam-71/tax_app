@@ -24,7 +24,7 @@ class ActivePlanCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Image.asset(AppAssets.goldCrown, width: 20, height: 20),
+              Image.asset(AppAssets.kingCrown, width: 20, height: 20),
               const SizedBox(width: 8),
               const Text(
                 'Premium Monthly',

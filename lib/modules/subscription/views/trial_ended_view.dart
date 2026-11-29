@@ -50,7 +50,7 @@ class TrialEndedView extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Image.asset(AppAssets.goldCrown, width: 76, height: 76),
+                    Image.asset(AppAssets.kingCrown, width: 76, height: 76),
                     const SizedBox(height: 14),
                     const Text(
                       'Your free trial has ended',
