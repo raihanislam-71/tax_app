@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/utils/app_snackbar.dart';
+import '../../../routes/app_routes.dart';
 import '../models/document_item_model.dart';
 import '../widgets/documents_bottom_sheets.dart';
 
@@ -59,10 +60,7 @@ class DocumentsController extends GetxController {
   }
 
   void sendFax() {
-    AppSnackbar.showSuccess(
-      title: 'Send a Fax',
-      message: 'Fax composer is ready.',
-    );
+    Get.toNamed(AppRoutes.sendFax);
   }
 
   void openDocumentMenu(DocumentItemModel doc) {

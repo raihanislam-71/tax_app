@@ -113,6 +113,10 @@ class PreviewEditView extends StatelessWidget {
                     height: 50,
                     child: ElevatedButton(
                       onPressed: () {
+                        if (Get.arguments is String) {
+                          Get.toNamed(Get.arguments as String);
+                          return;
+                        }
                         AppSnackbar.showSuccess(title: 'Saved', message: 'Changes saved to document.');
                         Get.back();
                       },
@@ -122,7 +126,10 @@ class PreviewEditView extends StatelessWidget {
                         elevation: 0,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
                       ),
-                      child: const Text('Save Changes  →', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+                      child: Text(
+                        Get.arguments is String ? 'Continue  →' : 'Save Changes  →',
+                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
                 ),
