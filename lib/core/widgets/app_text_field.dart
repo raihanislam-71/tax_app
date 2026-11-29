@@ -16,6 +16,7 @@ class AppTextField extends StatelessWidget {
     this.labelStyle,
     this.borderRadius = 33,
     this.height = 50,
+    this.validator,
   });
 
   final String label;
@@ -28,6 +29,7 @@ class AppTextField extends StatelessWidget {
   final TextStyle? labelStyle;
   final double borderRadius;
   final double height;
+  final String? Function(String?)? validator;
 
   @override
   Widget build(BuildContext context) {
@@ -36,45 +38,51 @@ class AppTextField extends StatelessWidget {
       children: [
         Text(label, style: labelStyle ?? AppTextStyles.label),
         const SizedBox(height: 6),
-        SizedBox(
-          height: height,
-          child: TextField(
-            controller: controller,
-            obscureText: obscureText,
-            keyboardType: keyboardType,
-            textInputAction: textInputAction,
-            style: const TextStyle(fontSize: 14, color: AppColors.primary),
-            decoration: InputDecoration(
-              hintText: hint,
-              hintStyle: AppTextStyles.body.copyWith(fontSize: 13.5),
-              filled: true,
-              fillColor: AppColors.white,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-              suffixIcon: onVisibilityPressed == null
-                  ? null
-                  : IconButton(
-                      onPressed: onVisibilityPressed,
-                      padding: EdgeInsets.zero,
-                      icon: Icon(
-                        obscureText
-                            ? Icons.visibility_off_outlined
-                            : Icons.visibility_outlined,
-                        size: 18,
-                        color: AppColors.lightGrey,
-                      ),
-                    ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(borderRadius),
-                borderSide: const BorderSide(color: AppColors.border),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(borderRadius),
-                borderSide: const BorderSide(color: AppColors.cyan),
-              ),
+        TextFormField(
+          controller: controller,
+          obscureText: obscureText,
+          keyboardType: keyboardType,
+          textInputAction: textInputAction,
+          validator: validator,
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          style: const TextStyle(fontSize: 14.5, color: AppColors.primary),
+          decoration: InputDecoration(
+            isDense: true,
+            hintText: hint,
+            hintStyle: AppTextStyles.body.copyWith(fontSize: 14),
+            filled: true,
+            fillColor: AppColors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
             ),
+            suffixIcon: onVisibilityPressed == null
+                ? null
+                : IconButton(
+                    onPressed: onVisibilityPressed,
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      obscureText
+                          ? Icons.visibility_off_outlined
+                          : Icons.visibility_outlined,
+                      size: 18,
+                      color: AppColors.lightGrey,
+                    ),
+                  ),
+            enabledBorder: _border(AppColors.border),
+            focusedBorder: _border(AppColors.cyan),
+            errorBorder: _border(AppColors.error),
+            focusedErrorBorder: _border(AppColors.error),
           ),
         ),
       ],
+    );
+  }
+
+  OutlineInputBorder _border(Color color) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(borderRadius),
+      borderSide: BorderSide(color: color),
     );
   }
 }

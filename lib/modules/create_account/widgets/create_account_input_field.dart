@@ -28,23 +28,24 @@ class CreateAccountInputField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTextStyles.label.copyWith(fontSize: 11)),
-        const SizedBox(height: 3),
+        Text(label, style: AppTextStyles.label.copyWith(fontSize: 12.5)),
+        const SizedBox(height: 6),
         TextFormField(
           controller: controller,
           obscureText: obscureText,
           keyboardType: keyboardType,
           validator: validator,
-          style: const TextStyle(fontSize: 14, color: AppColors.primary),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          style: const TextStyle(fontSize: 14.5, color: AppColors.primary),
           decoration: InputDecoration(
             isDense: true,
             hintText: hint,
-            hintStyle: AppTextStyles.body.copyWith(fontSize: 13),
+            hintStyle: AppTextStyles.body.copyWith(fontSize: 14),
             filled: true,
             fillColor: AppColors.white,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 12,
+              horizontal: 16,
+              vertical: 14,
             ),
             suffixIcon: onVisibilityPressed == null
                 ? null
@@ -55,7 +56,7 @@ class CreateAccountInputField extends StatelessWidget {
                       obscureText
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      size: 17,
+                      size: 18,
                       color: AppColors.lightGrey,
                     ),
                   ),
@@ -71,7 +72,7 @@ class CreateAccountInputField extends StatelessWidget {
 
   OutlineInputBorder _border([Color color = AppColors.border]) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(24),
       borderSide: BorderSide(color: color),
     );
   }
