@@ -10,6 +10,7 @@ class AppAssets {
   static const avatar = '$imagePath/avatar.png';
   static const splashpageBg = '$imagePath/splash_bg.png';
   static const homepageBg = '$imagePath/homepage_bg.png';
+  static const legalPageBg = '$imagePath/legal_page_bg.png';
   static const fastSplashBg = '$imagePath/splash1/fast_splash_bg.png';
   static const splashLogo = '$imagePath/app_logo.png';
   static const onboardingReference = '$imagePath/onboarding_reference.png';

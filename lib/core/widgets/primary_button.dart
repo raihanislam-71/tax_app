@@ -33,6 +33,8 @@ class PrimaryButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            Icon(Icons.send),
+            SizedBox(width: 8,),
             Text(label, style: AppTextStyles.button),
             const SizedBox(width: 8),
             const Icon(Icons.arrow_forward, size: 16),

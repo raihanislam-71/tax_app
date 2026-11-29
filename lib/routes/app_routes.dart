@@ -26,6 +26,7 @@ abstract final class AppRoutes {
   static const String mySubscription = '/subscription/details';
   static const String trialEnded = '/subscription/trial-ended';
   static const String documents = '/documents';
+  static const String faxHistory = '/fax-history';
   static const String taxResources = '/tax-resources';
   static const String categories = '/categories';
   static const String articles = '/articles';
@@ -36,6 +37,11 @@ abstract final class AppRoutes {
   static const String editProfile = '/edit-profile';
   static const String deleteAccount = '/delete-account';
   static const String accountDeleted = '/account-deleted';
+  static const String helpFaqs = '/help-faqs';
+  static const String contactSupport = '/contact-support';
+  static const String supportRequestSent = '/support-request-sent';
   static const String terms = '/terms';
   static const String privacy = '/privacy';
+  static const String privacyPolicy = '/privacy-policy';
+  static const String dataPrivacy = '/data-privacy';
 }
