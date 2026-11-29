@@ -5,9 +5,11 @@ import 'package:get/get_instance/src/extension_instance.dart';
 import 'core/controllers/app_controller.dart';
 import 'modules/ai_chat/controllers/ai_chat_controller.dart';
 import 'modules/ai_chat_conversation/controllers/ai_chat_conversation_controller.dart';
+import 'modules/articles/controllers/articles_controller.dart';
 import 'modules/chat_history/controllers/chat_history_controller.dart';
 import 'modules/create_account/controllers/create_account_controller.dart';
 import 'modules/documents/controllers/documents_controller.dart';
+import 'modules/fax/controllers/fax_controller.dart';
 import 'modules/home/controllers/home_controller.dart';
 import 'modules/login/controllers/login_controller.dart';
 import 'modules/new_chat/controllers/new_chat_controller.dart';
@@ -69,5 +71,7 @@ class AppBinding extends Bindings {
       fenix: true,
     );
     Get.lazyPut<DocumentsController>(() => DocumentsController(), fenix: true);
+    Get.lazyPut<FaxController>(() => FaxController(), fenix: true);
+    Get.lazyPut<ArticlesController>(() => ArticlesController(), fenix: true);
   }
 }

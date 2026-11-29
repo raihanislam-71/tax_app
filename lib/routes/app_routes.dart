@@ -32,9 +32,18 @@ abstract final class AppRoutes {
   static const String irsFormsBrowse = '/documents/irs-forms';
   static const String irsFormDetails = '/documents/irs-form-details';
   static const String pdfEditor = '/documents/pdf-editor';
+  static const String sendFax = '/fax/send';
+  static const String selectFaxDocument = '/fax/select-document';
+  static const String addFaxDetails = '/fax/add-details';
+  static const String sendingFax = '/fax/sending';
+  static const String faxSent = '/fax/sent';
+  static const String faxFailed = '/fax/failed';
+  static const String faxHistory = '/fax/history';
+  static const String faxDetails = '/fax/details';
   static const String taxResources = '/tax-resources';
   static const String categories = '/categories';
   static const String articles = '/articles';
+  static const String articleDetails = '/articles/details';
   static const String savedArticles = '/saved-articles';
 
 

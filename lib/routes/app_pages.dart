@@ -2,6 +2,9 @@ import 'package:get/get.dart';
 
 import '../modules/ai_chat/views/ai_chat_view.dart';
 import '../modules/ai_chat_conversation/views/ai_chat_conversation_view.dart';
+import '../modules/articles/views/article_details_view.dart';
+import '../modules/articles/views/articles_view.dart';
+import '../modules/articles/views/saved_articles_view.dart';
 import '../modules/chat_history/views/chat_history_view.dart';
 import '../modules/create_account/views/create_account_view.dart';
 import '../modules/documents/views/category_pdfs_view.dart';
@@ -11,6 +14,14 @@ import '../modules/documents/views/irs_form_details_view.dart';
 import '../modules/documents/views/irs_forms_browse_view.dart';
 import '../modules/documents/views/pdf_editor_view.dart';
 import '../modules/documents/views/preview_edit_view.dart';
+import '../modules/fax/views/add_fax_details_view.dart';
+import '../modules/fax/views/fax_details_view.dart';
+import '../modules/fax/views/fax_failed_view.dart';
+import '../modules/fax/views/fax_history_view.dart';
+import '../modules/fax/views/fax_sent_view.dart';
+import '../modules/fax/views/select_fax_document_view.dart';
+import '../modules/fax/views/send_fax_view.dart';
+import '../modules/fax/views/sending_fax_view.dart';
 import '../modules/generic/generic_view.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/login/views/login_view.dart';
@@ -133,6 +144,29 @@ abstract final class AppPages {
       name: AppRoutes.pdfEditor,
       page: () => const PdfEditorView(),
     ),
+    GetPage<void>(name: AppRoutes.sendFax, page: () => const SendFaxView()),
+    GetPage<void>(
+      name: AppRoutes.selectFaxDocument,
+      page: () => const SelectFaxDocumentView(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.addFaxDetails,
+      page: () => const AddFaxDetailsView(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.sendingFax,
+      page: () => const SendingFaxView(),
+    ),
+    GetPage<void>(name: AppRoutes.faxSent, page: () => const FaxSentView()),
+    GetPage<void>(name: AppRoutes.faxFailed, page: () => const FaxFailedView()),
+    GetPage<void>(
+      name: AppRoutes.faxHistory,
+      page: () => const FaxHistoryView(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.faxDetails,
+      page: () => const FaxDetailsView(),
+    ),
     GetPage<void>(name: AppRoutes.taxResources, page: () => const GenericView()),
     GetPage<void>(
       name: AppRoutes.irsContact,
@@ -171,8 +205,18 @@ abstract final class AppPages {
       page: () => const IrsPaymentPortalView(),
     ),
     GetPage<void>(name: AppRoutes.categories, page: () => const GenericView()),
-    GetPage<void>(name: AppRoutes.articles, page: () => const GenericView()),
-    GetPage<void>(name: AppRoutes.savedArticles, page: () => const GenericView()),
+    GetPage<void>(
+      name: AppRoutes.articles,
+      page: () => const ArticlesView(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.articleDetails,
+      page: () => const ArticleDetailsView(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.savedArticles,
+      page: () => const SavedArticlesView(),
+    ),
     GetPage<void>(name: AppRoutes.profile, page: () => const GenericView()),
     GetPage<void>(
       name: AppRoutes.editProfile,
