@@ -20,7 +20,7 @@ abstract final class AppRoutes {
   static const String aiChatConversation = '/ai-chat/conversation';
   static const String chatHistory = '/chat-history';
 
-  // Subscription 
+  // Subscription
   static const String upgrade = '/upgrade';
   static const String chooseSubscription = '/choose-subscription';
   static const String mySubscription = '/subscription/details';
@@ -63,6 +63,11 @@ abstract final class AppRoutes {
   static const String editProfile = '/edit-profile';
   static const String deleteAccount = '/delete-account';
   static const String accountDeleted = '/account-deleted';
+  static const String helpFaqs = '/help-faqs';
+  static const String contactSupport = '/contact-support';
+  static const String supportRequestSent = '/support-request-sent';
   static const String terms = '/terms';
   static const String privacy = '/privacy';
+  static const String privacyPolicy = '/privacy-policy';
+  static const String dataPrivacy = '/data-privacy';
 }
