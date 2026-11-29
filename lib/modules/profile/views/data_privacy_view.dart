@@ -41,7 +41,7 @@ class DataPrivacyView extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           GestureDetector(
-                            onTap: () => controller.triggerDataAction('Privacy Policy', 'Opening Privacy Policy...'),
+                            onTap: () => Get.toNamed(AppRoutes.privacyPolicy),
                             child: const Text('Privacy Policy', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: AppColors.cyan)),
                           ),
                           const SizedBox(width: 20),

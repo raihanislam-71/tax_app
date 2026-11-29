@@ -7,10 +7,12 @@ class CircularBackButton extends StatelessWidget {
     super.key,
     required this.onPressed,
     this.size = 40,
+    this.iconSize = 18,
   });
 
   final VoidCallback onPressed;
   final double size;
+  final double iconSize;
 
   @override
   Widget build(BuildContext context) {
@@ -25,9 +27,9 @@ class CircularBackButton extends StatelessWidget {
         child: SizedBox(
           width: size,
           height: size,
-          child: const Icon(
+          child: Icon(
             Icons.arrow_back,
-            size: 18,
+            size: iconSize,
             color: AppColors.primary,
           ),
         ),

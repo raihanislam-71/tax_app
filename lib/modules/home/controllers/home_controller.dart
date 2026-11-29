@@ -15,6 +15,15 @@ class HomeController extends GetxController {
   int selectedCategoryIndex = 0;
   int currentNavIndex = 0;
 
+  @override
+  void onInit() {
+    super.onInit();
+    final arguments = Get.arguments;
+    if (arguments is Map && arguments['tabIndex'] is int) {
+      currentNavIndex = arguments['tabIndex'] as int;
+    }
+  }
+
   final List<String> suggestionChips = const [
     'How can I reduce my income tax?',
     'Tax deduction?',

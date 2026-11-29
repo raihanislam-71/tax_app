@@ -139,10 +139,11 @@ class ProfileTabBody extends StatelessWidget {
       (Icons.bookmark_border, 'Saved Articles', () => Get.toNamed(AppRoutes.savedArticles)),
       (Icons.print_outlined, 'Fax History', () => Get.toNamed(AppRoutes.faxHistory)),
       (Icons.workspace_premium_outlined, 'Subscription', () => Get.toNamed(AppRoutes.mySubscription)),
-      (Icons.help_outline, 'Help & FAQs', () => Get.toNamed(AppRoutes.taxResources)),
-      (Icons.support_agent_outlined, 'Contact Support', () => Get.toNamed(AppRoutes.notifications)),
+      (Icons.help_outline, 'Help & FAQs', () => Get.toNamed(AppRoutes.helpFaqs)),
+      (Icons.support_agent_outlined, 'Contact Support', () => Get.toNamed(AppRoutes.contactSupport)),
       (Icons.smart_toy_outlined, 'AI Disclaimer', () => Get.toNamed(AppRoutes.aiChat)),
-      (Icons.shield_outlined, 'Data & Privacy', () => Get.toNamed(AppRoutes.privacy)),
+      (Icons.shield_outlined, 'Data & Privacy', () => Get.toNamed(AppRoutes.dataPrivacy)),
+      (Icons.privacy_tip_outlined, 'Privacy Policy', () => Get.toNamed(AppRoutes.privacyPolicy)),
       (Icons.description_outlined, 'Terms & Conditions', () => Get.toNamed(AppRoutes.terms)),
     ];
     return Container(
