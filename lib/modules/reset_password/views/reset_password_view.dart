@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
+import '../../../core/utils/app_snackbar.dart';
+import '../../../core/utils/app_validators.dart';
 import '../../../core/widgets/account_recovery_heading.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/circular_back_button.dart';
@@ -16,6 +18,7 @@ class ResetPasswordView extends StatefulWidget {
 }
 
 class _ResetPasswordViewState extends State<ResetPasswordView> {
+  final _formKey = GlobalKey<FormState>();
   final _currentPasswordController = TextEditingController();
   final _newPasswordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
@@ -36,6 +39,13 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
   }
 
   void _submit() {
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      AppSnackbar.showError(
+        title: 'Reset Password',
+        message: 'Please fix the errors in the form.',
+      );
+      return;
+    }
     _controller.saveChanges(
       currentPassword: _currentPasswordController.text,
       newPassword: _newPasswordController.text,
@@ -65,56 +75,68 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                         final model = controller.state;
                         return Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const SizedBox(height: 14),
-                              CircularBackButton(onPressed: controller.goBack),
-                              SizedBox(height: constraints.maxHeight * 0.04),
-                              const AccountRecoveryHeading(
-                                eyebrow: 'ACCOUNT RECOVERY',
-                                title: 'Reset Password',
-                                subtitle:
-                                    'Enter your new password and make sure you remember it',
-                              ),
-                              const SizedBox(height: 26),
-                              AppTextField(
-                                label: 'Password',
-                                hint: '••••••••',
-                                controller: _currentPasswordController,
-                                obscureText: !model.isCurrentPasswordVisible,
-                                onVisibilityPressed:
-                                    controller.toggleCurrentPasswordVisibility,
-                                textInputAction: TextInputAction.next,
-                              ),
-                              const SizedBox(height: 16),
-                              AppTextField(
-                                label: 'New Password',
-                                hint: '••••••••',
-                                controller: _newPasswordController,
-                                obscureText: !model.isNewPasswordVisible,
-                                onVisibilityPressed:
-                                    controller.toggleNewPasswordVisibility,
-                                textInputAction: TextInputAction.next,
-                              ),
-                              const SizedBox(height: 16),
-                              AppTextField(
-                                label: 'Confirm Password',
-                                hint: '••••••••',
-                                controller: _confirmPasswordController,
-                                obscureText: !model.isConfirmPasswordVisible,
-                                onVisibilityPressed:
-                                    controller.toggleConfirmPasswordVisibility,
-                                textInputAction: TextInputAction.done,
-                              ),
-                              const SizedBox(height: 26),
-                              PrimaryButton(
-                                label: 'Save Changes',
-                                height: 52,
-                                onPressed: _submit,
-                              ),
-                              const SizedBox(height: 20),
-                            ],
+                          child: Form(
+                            key: _formKey,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 14),
+                                CircularBackButton(onPressed: controller.goBack),
+                                SizedBox(height: constraints.maxHeight * 0.04),
+                                const AccountRecoveryHeading(
+                                  eyebrow: 'ACCOUNT RECOVERY',
+                                  title: 'Reset Password',
+                                  subtitle:
+                                      'Enter your new password and make sure you remember it',
+                                ),
+                                const SizedBox(height: 26),
+                                AppTextField(
+                                  label: 'Password',
+                                  hint: '••••••••',
+                                  controller: _currentPasswordController,
+                                  obscureText: !model.isCurrentPasswordVisible,
+                                  onVisibilityPressed:
+                                      controller.toggleCurrentPasswordVisibility,
+                                  textInputAction: TextInputAction.next,
+                                  validator: (v) =>
+                                      AppValidators.validatePassword(v ?? ''),
+                                ),
+                                const SizedBox(height: 16),
+                                AppTextField(
+                                  label: 'New Password',
+                                  hint: '••••••••',
+                                  controller: _newPasswordController,
+                                  obscureText: !model.isNewPasswordVisible,
+                                  onVisibilityPressed:
+                                      controller.toggleNewPasswordVisibility,
+                                  textInputAction: TextInputAction.next,
+                                  validator: (v) =>
+                                      AppValidators.validatePassword(v ?? ''),
+                                ),
+                                const SizedBox(height: 16),
+                                AppTextField(
+                                  label: 'Confirm Password',
+                                  hint: '••••••••',
+                                  controller: _confirmPasswordController,
+                                  obscureText: !model.isConfirmPasswordVisible,
+                                  onVisibilityPressed:
+                                      controller.toggleConfirmPasswordVisibility,
+                                  textInputAction: TextInputAction.done,
+                                  validator: (v) =>
+                                      AppValidators.validateConfirmPassword(
+                                    v ?? '',
+                                    _newPasswordController.text,
+                                  ),
+                                ),
+                                const SizedBox(height: 26),
+                                PrimaryButton(
+                                  label: 'Save Changes',
+                                  height: 52,
+                                  onPressed: _submit,
+                                ),
+                                const SizedBox(height: 20),
+                              ],
+                            ),
                           ),
                         );
                       },

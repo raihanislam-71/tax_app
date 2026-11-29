@@ -32,16 +32,16 @@ class CountryPhoneField extends StatelessWidget {
             PopupMenuItem(value: '+91', child: Text('+91')),
           ],
           child: Container(
-            height: 44,
-            padding: const EdgeInsets.symmetric(horizontal: 9),
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
             decoration: BoxDecoration(
               color: AppColors.white,
               border: Border.all(color: AppColors.border),
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(24),
             ),
             child: Row(
               children: [
-                Text(countryCode, style: const TextStyle(fontSize: 14)),
+                Text(countryCode, style: const TextStyle(fontSize: 14.5)),
                 const SizedBox(width: 4),
                 const Icon(Icons.keyboard_arrow_down, size: 18, color: AppColors.grey),
               ],
@@ -54,16 +54,17 @@ class CountryPhoneField extends StatelessWidget {
             controller: phoneController,
             keyboardType: TextInputType.phone,
             validator: validator,
-            style: const TextStyle(fontSize: 14, color: AppColors.primary),
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            style: const TextStyle(fontSize: 14.5, color: AppColors.primary),
             decoration: InputDecoration(
               isDense: true,
               hintText: '82 555 1234',
-              hintStyle: AppTextStyles.body.copyWith(fontSize: 13),
+              hintStyle: AppTextStyles.body.copyWith(fontSize: 14),
               filled: true,
               fillColor: AppColors.white,
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 12,
+                horizontal: 16,
+                vertical: 14,
               ),
               enabledBorder: _border(),
               focusedBorder: _border(AppColors.cyan),
@@ -78,7 +79,7 @@ class CountryPhoneField extends StatelessWidget {
 
   OutlineInputBorder _border([Color color = AppColors.border]) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(24),
       borderSide: BorderSide(color: color),
     );
   }

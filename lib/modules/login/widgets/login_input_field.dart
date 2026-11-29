@@ -28,23 +28,24 @@ class LoginInputField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: AppTextStyles.label.copyWith(fontSize: 9)),
-        const SizedBox(height: 4),
+        Text(label, style: AppTextStyles.label.copyWith(fontSize: 12.5)),
+        const SizedBox(height: 6),
         TextFormField(
           controller: controller,
           obscureText: obscureText,
           keyboardType: keyboardType,
           validator: validator,
-          style: const TextStyle(fontSize: 12, color: AppColors.primary),
+          autovalidateMode: AutovalidateMode.onUserInteraction,
+          style: const TextStyle(fontSize: 14.5, color: AppColors.primary),
           decoration: InputDecoration(
             isDense: true,
             hintText: hint,
-            hintStyle: AppTextStyles.body.copyWith(fontSize: 12),
+            hintStyle: AppTextStyles.body.copyWith(fontSize: 14),
             filled: true,
             fillColor: AppColors.white,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 11,
+              horizontal: 16,
+              vertical: 14,
             ),
             suffixIcon: onVisibilityPressed == null
                 ? null
@@ -54,7 +55,7 @@ class LoginInputField extends StatelessWidget {
                       obscureText
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      size: 15,
+                      size: 18,
                       color: AppColors.lightGrey,
                     ),
                   ),

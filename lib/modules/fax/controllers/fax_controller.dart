@@ -10,6 +10,8 @@ class FaxController extends GetxController {
   int selectedDocTab = 0;
   int selectedDocIndex = 0;
   int historyFilterIndex = 0;
+  bool isSearchingHistory = false;
+  String historySearchQuery = '';
 
   String recipientName = 'IRS Tax Center';
   String faxNumber = '1-855-215-1627';
@@ -19,8 +21,8 @@ class FaxController extends GetxController {
 
   final List<String> historyFilters = const [
     'All',
-    'Sending',
     'Delivered',
+    'Sending',
     'Failed',
   ];
 
@@ -78,10 +80,38 @@ class FaxController extends GetxController {
   ];
 
   List<FaxHistoryItem> get filteredHistory {
-    if (historyFilterIndex == 0) return historyItems;
-    final target = FaxStatus.values[
-        historyFilterIndex == 1 ? 1 : (historyFilterIndex == 2 ? 2 : 0)];
-    return historyItems.where((e) => e.status == target).toList();
+    final byStatus = switch (historyFilterIndex) {
+      1 => historyItems.where((e) => e.status == FaxStatus.delivered),
+      2 => historyItems.where((e) => e.status == FaxStatus.sending),
+      3 => historyItems.where((e) => e.status == FaxStatus.failed),
+      _ => historyItems,
+    };
+    final q = historySearchQuery.trim().toLowerCase();
+    if (q.isEmpty) return byStatus.toList();
+    return byStatus
+        .where((e) => e.title.toLowerCase().contains(q) || e.recipient.toLowerCase().contains(q))
+        .toList();
+  }
+
+  String historyFilterLabel(int index) {
+    final count = switch (index) {
+      1 => historyItems.where((e) => e.status == FaxStatus.delivered).length,
+      2 => historyItems.where((e) => e.status == FaxStatus.sending).length,
+      3 => historyItems.where((e) => e.status == FaxStatus.failed).length,
+      _ => historyItems.length,
+    };
+    return '${historyFilters[index]} ($count)';
+  }
+
+  void toggleHistorySearch() {
+    isSearchingHistory = !isSearchingHistory;
+    if (!isSearchingHistory) historySearchQuery = '';
+    update();
+  }
+
+  void setHistorySearchQuery(String query) {
+    historySearchQuery = query;
+    update();
   }
 
   void selectDocTab(int index) {
