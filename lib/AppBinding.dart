@@ -1,3 +1,5 @@
+// ignore_for_file: file_names
+
 import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_instance/src/bindings_interface.dart';
 import 'package:get/get_instance/src/extension_instance.dart';
@@ -10,6 +12,7 @@ import 'modules/chat_history/controllers/chat_history_controller.dart';
 import 'modules/create_account/controllers/create_account_controller.dart';
 import 'modules/documents/controllers/documents_controller.dart';
 import 'modules/fax/controllers/fax_controller.dart';
+import 'modules/help_faqs/controllers/help_faqs_controller.dart';
 import 'modules/home/controllers/home_controller.dart';
 import 'modules/login/controllers/login_controller.dart';
 import 'modules/new_chat/controllers/new_chat_controller.dart';
@@ -66,6 +69,7 @@ class AppBinding extends Bindings {
       fenix: true,
     );
     Get.lazyPut<ProfileController>(() => ProfileController(), fenix: true);
+    Get.lazyPut<HelpFaqsController>(() => HelpFaqsController(), fenix: true);
     Get.lazyPut<TaxServicesController>(
       () => TaxServicesController(),
       fenix: true,

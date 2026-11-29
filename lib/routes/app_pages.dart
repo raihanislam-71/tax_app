@@ -1,11 +1,14 @@
 import 'package:get/get.dart';
-
 import '../modules/ai_chat/views/ai_chat_view.dart';
 import '../modules/ai_chat_conversation/views/ai_chat_conversation_view.dart';
 import '../modules/articles/views/article_details_view.dart';
 import '../modules/articles/views/articles_view.dart';
 import '../modules/articles/views/saved_articles_view.dart';
 import '../modules/chat_history/views/chat_history_view.dart';
+import '../modules/contact_support/bindings/contact_support_binding.dart';
+import '../modules/contact_support/bindings/support_request_sent_binding.dart';
+import '../modules/contact_support/views/contact_support_view.dart';
+import '../modules/contact_support/views/support_request_sent_view.dart';
 import '../modules/create_account/views/create_account_view.dart';
 import '../modules/documents/views/category_pdfs_view.dart';
 import '../modules/documents/views/document_categories_view.dart';
@@ -22,6 +25,7 @@ import '../modules/fax/views/fax_sent_view.dart';
 import '../modules/fax/views/select_fax_document_view.dart';
 import '../modules/fax/views/send_fax_view.dart';
 import '../modules/fax/views/sending_fax_view.dart';
+import '../modules/fax_history/bindings/fax_history_binding.dart';
 import '../modules/generic/generic_view.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/login/views/login_view.dart';
@@ -29,7 +33,11 @@ import '../modules/new_chat/views/new_chat_view.dart';
 import '../modules/notifications/views/notification_updates_view.dart';
 import '../modules/notifications/views/notifications_view.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
+import '../modules/privacy_policy/bindings/privacy_policy_binding.dart';
+import '../modules/privacy_policy/views/privacy_policy_view.dart';
 import '../modules/profile/views/account_deleted_view.dart';
+import '../modules/help_faqs/bindings/help_faqs_binding.dart';
+import '../modules/help_faqs/views/help_faqs_view.dart';
 import '../modules/profile/views/data_privacy_view.dart';
 import '../modules/profile/views/delete_account_view.dart';
 import '../modules/profile/views/edit_profile_view.dart';
@@ -39,6 +47,8 @@ import '../modules/subscription/views/choose_subscription_view.dart';
 import '../modules/subscription/views/my_subscription_view.dart';
 import '../modules/subscription/views/trial_ended_view.dart';
 import '../modules/subscription/views/upgrade_view.dart';
+import '../modules/terms_conditions/bindings/terms_conditions_binding.dart';
+import '../modules/terms_conditions/views/terms_conditions_view.dart';
 import '../modules/tax_services/views/find_irs_offices_view.dart';
 import '../modules/tax_services/views/idme_account_view.dart';
 import '../modules/tax_services/views/irs_contact_view.dart';
@@ -167,6 +177,16 @@ abstract final class AppPages {
       name: AppRoutes.faxDetails,
       page: () => const FaxDetailsView(),
     ),
+    GetPage<void>(
+      name: AppRoutes.documents,
+      page: () => const FaxHistoryView(),
+      binding: FaxHistoryBinding(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.faxHistory,
+      page: () => const FaxHistoryView(),
+      binding: FaxHistoryBinding(),
+    ),
     GetPage<void>(name: AppRoutes.taxResources, page: () => const GenericView()),
     GetPage<void>(
       name: AppRoutes.irsContact,
@@ -230,9 +250,38 @@ abstract final class AppPages {
       name: AppRoutes.accountDeleted,
       page: () => const AccountDeletedView(),
     ),
-    GetPage<void>(name: AppRoutes.terms, page: () => const GenericView()),
+    GetPage<void>(
+      name: AppRoutes.helpFaqs,
+      page: () => const HelpFaqsView(),
+      binding: HelpFaqsBinding(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.contactSupport,
+      page: () => const ContactSupportView(),
+      binding: ContactSupportBinding(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.supportRequestSent,
+      page: () => const SupportRequestSentView(),
+      binding: SupportRequestSentBinding(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.terms,
+      page: () => const TermsConditionsView(),
+      binding: TermsConditionsBinding(),
+    ),
     GetPage<void>(
       name: AppRoutes.privacy,
+      page: () => const PrivacyPolicyView(),
+      binding: PrivacyPolicyBinding(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.privacyPolicy,
+      page: () => const PrivacyPolicyView(),
+      binding: PrivacyPolicyBinding(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.dataPrivacy,
       page: () => const DataPrivacyView(),
     ),
   ];
