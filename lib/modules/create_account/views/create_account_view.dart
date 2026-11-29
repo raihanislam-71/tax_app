@@ -66,10 +66,7 @@ class _CreateAccountViewState extends State<CreateAccountView> {
       body: SizedBox.expand(
         child: DecoratedBox(
           decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(AppAssets.loginBackground),
-              fit: BoxFit.cover,
-            ),
+            image: DecorationImage(image: AssetImage(AppAssets.loginBackground), fit: BoxFit.cover),
           ),
           child: SafeArea(
             child: LayoutBuilder(
@@ -79,25 +76,24 @@ class _CreateAccountViewState extends State<CreateAccountView> {
                     constraints: BoxConstraints(minHeight: constraints.maxHeight),
                     child: GetBuilder<CreateAccountController>(
                       builder: (accountController) => Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: Form(
                           key: _formKey,
-                          autovalidateMode: AutovalidateMode.onUserInteraction,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const SizedBox(height: 10),
-                              const AppLogo(width: 88, assetPath: AppAssets.splashLogo),
-                              SizedBox(height: constraints.maxHeight * 0.12),
+                              const SizedBox(height: 18),
+                              const AppLogo(width: 124, assetPath: AppAssets.splashLogo),
+                              SizedBox(height: constraints.maxHeight * 0.05),
                               _welcomeHeading(),
-                              const SizedBox(height: 22),
+                              const SizedBox(height: 20),
                               CreateAccountInputField(
                                 label: 'Full Name',
                                 hint: 'Enter Your Full Name',
                                 controller: _fullNameController,
                                 validator: (v) => AppValidators.validateRequired(v ?? '', 'full name'),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 12),
                               CreateAccountInputField(
                                 label: 'Email Address',
                                 hint: 'Enter Your Email',
@@ -105,16 +101,16 @@ class _CreateAccountViewState extends State<CreateAccountView> {
                                 keyboardType: TextInputType.emailAddress,
                                 validator: (v) => AppValidators.validateEmail(v ?? ''),
                               ),
-                              const SizedBox(height: 10),
-                              const Text('Phone number', style: TextStyle(color: AppColors.grey, fontSize: 11)),
-                              const SizedBox(height: 3),
+                              const SizedBox(height: 12),
+                              const Text('Phone number', style: TextStyle(color: AppColors.grey, fontSize: 12.5, fontWeight: FontWeight.w600)),
+                              const SizedBox(height: 6),
                               CountryPhoneField(
                                 countryCode: accountController.countryCode,
                                 phoneController: _phoneController,
                                 onCountryChanged: accountController.updateCountryCode,
                                 validator: (v) => AppValidators.validatePhone(v ?? ''),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 12),
                               CreateAccountInputField(
                                 label: 'Password',
                                 hint: 'Enter Your Password',
@@ -123,7 +119,7 @@ class _CreateAccountViewState extends State<CreateAccountView> {
                                 onVisibilityPressed: accountController.togglePasswordVisibility,
                                 validator: (v) => AppValidators.validatePassword(v ?? ''),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 12),
                               CreateAccountInputField(
                                 label: 'Confirm Password',
                                 hint: 'Confirm Your Password',
@@ -132,10 +128,11 @@ class _CreateAccountViewState extends State<CreateAccountView> {
                                 onVisibilityPressed: accountController.toggleConfirmPasswordVisibility,
                                 validator: (v) => AppValidators.validateConfirmPassword(v ?? '', _passwordController.text),
                               ),
-                              const SizedBox(height: 15),
-                              PrimaryButton(label: 'Create Account', height: 35, onPressed: _submitCreateAccount),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 20),
+                              PrimaryButton(label: 'Create Account', height: 52, onPressed: _submitCreateAccount),
+                              const SizedBox(height: 16),
                               _loginPrompt(accountController),
+                              const SizedBox(height: 20),
                             ],
                           ),
                         ),
@@ -156,21 +153,12 @@ class _CreateAccountViewState extends State<CreateAccountView> {
         children: [
           Text(
             'GET STARTED',
-            style: TextStyle(
-              color: AppColors.cyan,
-              fontSize: 8,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
-            ),
+            style: TextStyle(color: AppColors.cyan, fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.8),
           ),
-          SizedBox(height: 7),
+          SizedBox(height: 6),
           Text(
             'Create your account',
-            style: TextStyle(
-              color: AppColors.ink,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
+            style: TextStyle(color: AppColors.ink, fontSize: 24, fontWeight: FontWeight.w800),
           ),
         ],
       );
@@ -178,19 +166,12 @@ class _CreateAccountViewState extends State<CreateAccountView> {
   Widget _loginPrompt(CreateAccountController accountController) => Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text(
-            'Already have an account? ',
-            style: TextStyle(color: AppColors.grey, fontSize: 10),
-          ),
+          const Text('Already have an account? ', style: TextStyle(color: AppColors.grey, fontSize: 14.5)),
           GestureDetector(
             onTap: accountController.openLogin,
             child: const Text(
               'Log in',
-              style: TextStyle(
-                color: AppColors.cyan,
-                fontSize: 10,
-                fontWeight: FontWeight.w600,
-              ),
+              style: TextStyle(color: AppColors.cyan, fontSize: 14.5, fontWeight: FontWeight.w700),
             ),
           ),
         ],
