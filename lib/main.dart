@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:tax_app/AppBinding.dart';
 import 'core/theme/app_theme.dart';
-import 'routes/app_routes.dart';
+import 'routes/app_pages.dart';
 
 void main() {
   runApp(const TaxApp());
@@ -18,8 +18,8 @@ class TaxApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       initialBinding: AppBinding(),
-      initialRoute: AppRoutes.splash,
-      getPages: AppRoutes.pages,
+      initialRoute: AppPages.initial,
+      getPages: AppPages.routes,
     );
   }
 }

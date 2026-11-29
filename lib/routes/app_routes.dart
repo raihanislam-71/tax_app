@@ -1,95 +1,39 @@
-import 'package:get/get.dart';
-import '../modules/ai_chat/views/ai_chat_view.dart';
-import '../modules/generic/generic_view.dart';
-import '../modules/home/views/home_view.dart';
-import '../modules/new_chat/views/new_chat_view.dart';
-import '../modules/notifications/views/notification_updates_view.dart';
-import '../modules/notifications/views/notifications_view.dart';
-import '../modules/splash/views/splash_view.dart';
-import '../modules/create_account/views/create_account_view.dart';
-import '../modules/login/views/login_view.dart';
-import '../modules/onboarding/views/onboarding_view.dart';
-import '../modules/reset_password/bindings/reset_password_binding.dart';
-import '../modules/reset_password/views/reset_password_view.dart';
-import '../modules/verification_code/bindings/verification_code_binding.dart';
-import '../modules/verification_code/views/verification_code_view.dart';
-import '../modules/verify_email/bindings/verify_email_binding.dart';
-import '../modules/verify_email/views/verify_email_view.dart';
+/// Typed route constants for GetX named navigation.
+abstract final class AppRoutes {
+  static const String splash = '/';
+  static const String onboarding = '/onboarding';
+  static const String login = '/login';
+  static const String createAccount = '/create-account';
+  static const String verifyEmail = '/verify-email';
+  static const String forgetPassword = '/forget-password';
+  static const String verificationCode = '/verification-code';
+  static const String resetPassword = '/reset-password';
 
-class AppRoutes {
-  AppRoutes._();
-  static const splash = '/';
-  static const login = '/login';
-  static const onboarding = '/onboarding';
-  static const createAccount = '/create-account';
-  static const verifyEmail = '/verify-email';
-  static const forgetPassword = '/forget-password';
-  static const verificationCode = '/verification-code';
-  static const resetPassword = '/reset-password';
-  static const home = '/home';
-  static const aiChat = '/ai-chat';
-  static const newChat = '/new-chat';
-  static const chatHistory = '/chat-history';
-  static const upgrade = '/upgrade';
-  static const chooseSubscription = '/choose-subscription';
-  static const documents = '/documents';
-  static const taxResources = '/tax-resources';
-  static const categories = '/categories';
-  static const articles = '/articles';
-  static const notifications = '/notifications';
-  static const notificationUpdates = '/notification-updates';
-  static const savedArticles = '/saved-articles';
-  static const profile = '/profile';
-  static const editProfile = '/edit-profile';
-  static const terms = '/terms';
-  static const privacy = '/privacy';
+  // Main & Notifications
+  static const String home = '/home';
+  static const String notifications = '/notifications';
+  static const String notificationUpdates = '/notification-updates';
 
-  static final pages = <GetPage<dynamic>>[
-    GetPage(name: splash, page: () => const SplashView()),
-    GetPage(name: onboarding, page: () => const OnboardingView()),
-    GetPage(name: createAccount, page: () => const CreateAccountView()),
-    GetPage(
-      name: verifyEmail,
-      page: () => const VerifyEmailView(),
-      binding: VerifyEmailBinding(),
-    ),
-    GetPage(name: login, page: () => const LoginView()),
-    GetPage(name: forgetPassword, page: () => const GenericView()),
-    GetPage(
-      name: verificationCode,
-      page: () => const VerificationCodeView(),
-      binding: VerificationCodeBinding(),
-    ),
-    GetPage(
-      name: resetPassword,
-      page: () => const ResetPasswordView(),
-      binding: ResetPasswordBinding(),
-    ),
-    GetPage(
-      name: home,
-      page: () => const HomeView(),
-    ),
-    GetPage(name: aiChat, page: () => const AiChatView()),
-    GetPage(name: newChat, page: () => const NewChatView()),
-    GetPage(name: chatHistory, page: () => const GenericView()),
-    GetPage(name: upgrade, page: () => const GenericView()),
-    GetPage(name: chooseSubscription, page: () => const GenericView()),
-    GetPage(name: documents, page: () => const GenericView()),
-    GetPage(name: taxResources, page: () => const GenericView()),
-    GetPage(name: categories, page: () => const GenericView()),
-    GetPage(name: articles, page: () => const GenericView()),
-    GetPage(
-      name: notifications,
-      page: () => const NotificationsView(),
-    ),
-    GetPage(
-      name: notificationUpdates,
-      page: () => const NotificationUpdatesView(),
-    ),
-    GetPage(name: savedArticles, page: () => const GenericView()),
-    GetPage(name: profile, page: () => const GenericView()),
-    GetPage(name: editProfile, page: () => const GenericView()),
-    GetPage(name: terms, page: () => const GenericView()),
-    GetPage(name: privacy, page: () => const GenericView()),
-  ];
+  // AI Chat
+  static const String aiChat = '/ai-chat';
+  static const String newChat = '/new-chat';
+  static const String aiChatConversation = '/ai-chat/conversation';
+  static const String chatHistory = '/chat-history';
+
+  // Subscription & Tax Resources
+  static const String upgrade = '/upgrade';
+  static const String chooseSubscription = '/choose-subscription';
+  static const String mySubscription = '/subscription/details';
+  static const String trialEnded = '/subscription/trial-ended';
+  static const String documents = '/documents';
+  static const String taxResources = '/tax-resources';
+  static const String categories = '/categories';
+  static const String articles = '/articles';
+  static const String savedArticles = '/saved-articles';
+
+  // Profile & Support
+  static const String profile = '/profile';
+  static const String editProfile = '/edit-profile';
+  static const String terms = '/terms';
+  static const String privacy = '/privacy';
 }
