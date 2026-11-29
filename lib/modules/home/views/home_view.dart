@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
+import '../../documents/widgets/documents_tab_body.dart';
 import '../../new_chat/widgets/new_chat_body.dart';
+import '../../tax_services/widgets/tax_services_tab_body.dart';
 import '../controllers/home_controller.dart';
 import '../widgets/home_bottom_nav_bar.dart';
 import '../widgets/home_tab_body.dart';
-import '../widgets/nav_tab_content.dart';
 import '../widgets/profile_tab_body.dart';
 
 class HomeView extends StatelessWidget {
@@ -35,18 +36,8 @@ class HomeView extends StatelessWidget {
                 index: controller.currentNavIndex,
                 children: [
                   HomeTabBody(controller: controller),
-                  const NavTabContent(
-                    icon: Icons.receipt_long_outlined,
-                    title: 'Tax Services',
-                    subtitle:
-                        'Explore tax planning, deductions, and filing resources.',
-                  ),
-                  const NavTabContent(
-                    icon: Icons.description_outlined,
-                    title: 'Documents',
-                    subtitle:
-                        'Manage and review your uploaded tax documents.',
-                  ),
+                  const TaxServicesTabBody(),
+                  const DocumentsTabBody(),
                   const ProfileTabBody(),
                   const NewChatBody(),
                 ],

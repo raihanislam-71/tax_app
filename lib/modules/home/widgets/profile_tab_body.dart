@@ -137,7 +137,7 @@ class ProfileTabBody extends StatelessWidget {
     final items = [
       (Icons.lock_outline, 'Change Password', () => Get.toNamed(AppRoutes.resetPassword)),
       (Icons.bookmark_border, 'Saved Articles', () => Get.toNamed(AppRoutes.savedArticles)),
-      (Icons.print_outlined, 'Fax History', () => Get.toNamed(AppRoutes.documents)),
+      (Icons.print_outlined, 'Fax History', () => Get.toNamed(AppRoutes.faxHistory)),
       (Icons.workspace_premium_outlined, 'Subscription', () => Get.toNamed(AppRoutes.mySubscription)),
       (Icons.help_outline, 'Help & FAQs', () => Get.toNamed(AppRoutes.taxResources)),
       (Icons.support_agent_outlined, 'Contact Support', () => Get.toNamed(AppRoutes.notifications)),
