@@ -1,6 +1,7 @@
 import 'package:get/get.dart';
 
 import '../../../core/utils/app_snackbar.dart';
+import '../../../routes/app_routes.dart';
 
 class AiChatController extends GetxController {
   bool isAgreed = false;
@@ -18,9 +19,6 @@ class AiChatController extends GetxController {
       );
       return;
     }
-    AppSnackbar.showSuccess(
-      title: 'AI Tax Assistant',
-      message: 'AI chat session started.',
-    );
+    Get.toNamed(AppRoutes.aiChatConversation);
   }
 }
