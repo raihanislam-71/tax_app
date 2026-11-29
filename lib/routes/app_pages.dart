@@ -11,6 +11,10 @@ import '../modules/new_chat/views/new_chat_view.dart';
 import '../modules/notifications/views/notification_updates_view.dart';
 import '../modules/notifications/views/notifications_view.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
+import '../modules/profile/views/account_deleted_view.dart';
+import '../modules/profile/views/data_privacy_view.dart';
+import '../modules/profile/views/delete_account_view.dart';
+import '../modules/profile/views/edit_profile_view.dart';
 import '../modules/reset_password/views/reset_password_view.dart';
 import '../modules/splash/views/splash_view.dart';
 import '../modules/subscription/views/choose_subscription_view.dart';
@@ -91,8 +95,22 @@ abstract final class AppPages {
     GetPage<void>(name: AppRoutes.articles, page: () => const GenericView()),
     GetPage<void>(name: AppRoutes.savedArticles, page: () => const GenericView()),
     GetPage<void>(name: AppRoutes.profile, page: () => const GenericView()),
-    GetPage<void>(name: AppRoutes.editProfile, page: () => const GenericView()),
+    GetPage<void>(
+      name: AppRoutes.editProfile,
+      page: () => const EditProfileView(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.deleteAccount,
+      page: () => const DeleteAccountView(),
+    ),
+    GetPage<void>(
+      name: AppRoutes.accountDeleted,
+      page: () => const AccountDeletedView(),
+    ),
     GetPage<void>(name: AppRoutes.terms, page: () => const GenericView()),
-    GetPage<void>(name: AppRoutes.privacy, page: () => const GenericView()),
+    GetPage<void>(
+      name: AppRoutes.privacy,
+      page: () => const DataPrivacyView(),
+    ),
   ];
 }

@@ -34,6 +34,8 @@ abstract final class AppRoutes {
   // Profile & Support
   static const String profile = '/profile';
   static const String editProfile = '/edit-profile';
+  static const String deleteAccount = '/delete-account';
+  static const String accountDeleted = '/account-deleted';
   static const String terms = '/terms';
   static const String privacy = '/privacy';
 }

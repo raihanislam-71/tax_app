@@ -10,6 +10,7 @@ import 'modules/login/controllers/login_controller.dart';
 import 'modules/new_chat/controllers/new_chat_controller.dart';
 import 'modules/notifications/controllers/notifications_controller.dart';
 import 'modules/onboarding/controllers/onboarding_controller.dart';
+import 'modules/profile/controllers/profile_controller.dart';
 import 'modules/reset_password/controllers/reset_password_controller.dart';
 import 'modules/splash/controllers/splash_controller.dart';
 import 'modules/subscription/controllers/subscription_controller.dart';
@@ -58,5 +59,6 @@ class AppBinding extends Bindings {
       () => SubscriptionController(),
       fenix: true,
     );
+    Get.lazyPut<ProfileController>(() => ProfileController(), fenix: true);
   }
 }

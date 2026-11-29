@@ -19,6 +19,7 @@ class AppAssets {
   static const onboardingPhotoRight = '$imagePath/splash2/2.png';
   static const onboardingPhotoLeft = '$imagePath/splash2/3.png';
   static const goldCrown = '$imagePath/gold_crown.png';
+  static const kingCrown = '$imagePath/king_crown.png';
   static const taxResource2 = '$imagePath/tax_resource_2.png';
   static const okPic = '$imagePath/ok_pic.png';
 }
