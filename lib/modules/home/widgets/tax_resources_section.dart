@@ -36,7 +36,7 @@ class TaxResourcesSection extends StatelessWidget {
               ),
             ),
             GestureDetector(
-              onTap: () => Get.toNamed(AppRoutes.taxResources),
+              onTap: () => Get.toNamed(AppRoutes.articles),
               child: const Text(
                 'See All',
                 style: TextStyle(
