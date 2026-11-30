@@ -29,6 +29,12 @@ class _EditProfileViewState extends State<EditProfileView> {
   void initState() {
     super.initState();
     _controller = Get.find<ProfileController>();
+    final user = _controller.user;
+    if (user != null) {
+      _nameController.text = user.fullName;
+      _emailController.text = user.email;
+      _phoneController.text = user.phone ?? '';
+    }
   }
 
   @override
