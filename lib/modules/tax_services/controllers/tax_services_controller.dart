@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 
+import '../../../core/constants/api_endpoints.dart';
 import '../../../core/constants/app_assets.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../routes/app_routes.dart';
 import '../models/tax_services_models.dart';
@@ -8,6 +10,8 @@ import '../models/tax_services_models.dart';
 class TaxServicesController extends GetxController {
   String stateSearchQuery = '';
   String selectedOfficeState = 'New York';
+  bool isLoading = false;
+  Map<String, dynamic>? irsInfo;
 
   final List<String> officeStates = const [
     'New York',
@@ -17,65 +21,58 @@ class TaxServicesController extends GetxController {
     'Washington, DC',
   ];
 
-  final List<StateAgencyModel> featuredStates = const [
-    StateAgencyModel(
-      abbr: 'CA',
-      name: 'California',
-      agencyName: 'Franchise Tax Board',
-      subtitle: 'State of California · Income tax',
-      phone: '(800) 852-5711',
-      website: 'ftb.ca.gov',
-      address: 'PO Box 942840, Sacramento, CA 94240',
-      hours: 'Mon–Fri, 8 AM – 5 PM PT',
-    ),
-    StateAgencyModel(
-      abbr: 'NC',
-      name: 'North Carolina',
-      agencyName: 'NC Department of Revenue',
-      subtitle: 'State of North Carolina · Income tax',
-      phone: '(877) 252-3052',
-      website: 'ncdor.gov',
-      address: 'PO Box 25000, Raleigh, NC 27640',
-      hours: 'Mon–Fri, 8 AM – 5 PM ET',
-    ),
-    StateAgencyModel(
-      abbr: 'SC',
-      name: 'South Carolina',
-      agencyName: 'SC Department of Revenue',
-      subtitle: 'State of South Carolina · Income tax',
-      phone: '(844) 898-8542',
-      website: 'dor.sc.gov',
-      address: '300A Outlet Pointe Blvd, Columbia, SC 29210',
-      hours: 'Mon–Fri, 8:30 AM – 5 PM ET',
-    ),
-  ];
+  List<StateAgencyModel> featuredStates = [];
+  List<String> allStateNames = [];
+  List<IrsOfficeModel> nearbyOffices = [];
 
-  final List<String> allStateNames = const [
-    'Alabama',
-    'Alaska',
-    'Arizona',
-    'Arkansas',
-    'Colorado',
-  ];
+  @override
+  void onInit() {
+    super.onInit();
+    fetchTaxServices();
+  }
 
-  final List<IrsOfficeModel> nearbyOffices = const [
-    IrsOfficeModel(
-      name: 'IRS Taxpayer Assistance Center',
-      address: '1111 Constitution Ave NW,\nWashington, DC 20224',
-      distance: '2.5 mi',
-      imageAsset: AppAssets.irsOffice1,
-      phone: '1-800-829-1040',
-      hours: 'Mon – Fri, 8 AM – 5 PM (ET)',
-    ),
-    IrsOfficeModel(
-      name: 'IRS Local Office',
-      address: '1200 Pennsylvania Ave NW,\nWashington, DC 20004',
-      distance: '3.8 mi',
-      imageAsset: AppAssets.irsOffice2,
-      phone: '1-800-829-1040',
-      hours: 'Mon – Fri, 8:30 AM – 4:30 PM (ET)',
-    ),
-  ];
+  Future<void> fetchTaxServices() async {
+    isLoading = true;
+    update();
+
+    final results = await Future.wait([
+      ApiClient.get(ApiEndpoints.taxIrs),
+      ApiClient.get(ApiEndpoints.taxStates),
+      ApiClient.get(
+        ApiEndpoints.taxOffices,
+        query: {'lat': '34.05', 'lng': '-118.24'},
+      ),
+    ]);
+
+    if (results[0].success && results[0].data is Map<String, dynamic>) {
+      irsInfo = results[0].data as Map<String, dynamic>;
+    }
+    if (results[1].success && results[1].data is List) {
+      final list = (results[1].data as List)
+          .whereType<Map<String, dynamic>>()
+          .map(StateAgencyModel.fromJson)
+          .toList();
+      featuredStates = list.take(5).toList();
+      allStateNames = list.map((e) => e.name).toList();
+    }
+    if (results[2].success && results[2].data is List) {
+      nearbyOffices = (results[2].data as List)
+          .whereType<Map<String, dynamic>>()
+          .toList()
+          .asMap()
+          .entries
+          .map((e) => IrsOfficeModel.fromJson(
+                e.value,
+                fallbackAsset: e.key.isEven
+                    ? AppAssets.irsOffice1
+                    : AppAssets.irsOffice2,
+              ))
+          .toList();
+    }
+
+    isLoading = false;
+    update();
+  }
 
   void updateStateSearch(String value) {
     stateSearchQuery = value;
