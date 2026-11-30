@@ -5,40 +5,43 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../routes/app_routes.dart';
+import '../../profile/controllers/profile_controller.dart';
 
 class ProfileTabBody extends StatelessWidget {
   const ProfileTabBody({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTopBar(),
-            const SizedBox(height: 16),
-            const Text(
-              'Profile',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.ink),
-            ),
-            const SizedBox(height: 14),
-            _buildUserCard(),
-            const SizedBox(height: 14),
-            _buildUpgradeBanner(),
-            const SizedBox(height: 14),
-            _buildMenuCard(),
-            const SizedBox(height: 12),
-            _buildLogoutCard(),
-          ],
+    return GetBuilder<ProfileController>(
+      builder: (controller) => SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildTopBar(controller.unreadNotifications),
+              const SizedBox(height: 16),
+              const Text(
+                'Profile',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.ink),
+              ),
+              const SizedBox(height: 14),
+              _buildUserCard(controller),
+              const SizedBox(height: 14),
+              _buildUpgradeBanner(),
+              const SizedBox(height: 14),
+              _buildMenuCard(),
+              const SizedBox(height: 12),
+              _buildLogoutCard(controller),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildTopBar() {
+  Widget _buildTopBar(int unreadCount) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -49,11 +52,11 @@ class ProfileTabBody extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(999)),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.notifications_none_rounded, size: 17, color: AppColors.ink),
-                SizedBox(width: 4),
-                Text('3', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                const Icon(Icons.notifications_none_rounded, size: 17, color: AppColors.ink),
+                const SizedBox(width: 4),
+                Text('$unreadCount', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
               ],
             ),
           ),
@@ -62,7 +65,9 @@ class ProfileTabBody extends StatelessWidget {
     );
   }
 
-  Widget _buildUserCard() {
+  Widget _buildUserCard(ProfileController controller) {
+    final name = controller.user?.fullName ?? 'User';
+    final email = controller.user?.email ?? '';
     return InkWell(
       onTap: () => Get.toNamed(AppRoutes.editProfile),
       borderRadius: BorderRadius.circular(18),
@@ -78,13 +83,13 @@ class ProfileTabBody extends StatelessWidget {
               child: Image.asset(AppAssets.avatar, width: 48, height: 48, fit: BoxFit.cover),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Keira', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
-                  SizedBox(height: 2),
-                  Text('keira@example.com', style: TextStyle(fontSize: 12.5, color: AppColors.grey)),
+                  Text(name, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                  const SizedBox(height: 2),
+                  Text(email, style: const TextStyle(fontSize: 12.5, color: AppColors.grey)),
                 ],
               ),
             ),
@@ -172,9 +177,9 @@ class ProfileTabBody extends StatelessWidget {
     );
   }
 
-  Widget _buildLogoutCard() {
+  Widget _buildLogoutCard(ProfileController controller) {
     return InkWell(
-      onTap: () => Get.offAllNamed(AppRoutes.login),
+      onTap: controller.logout,
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

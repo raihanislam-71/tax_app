@@ -1,40 +1,98 @@
 import 'package:get/get.dart';
 
+import '../../../core/constants/api_endpoints.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/models/network_models.dart';
+import '../../../core/network/token_storage.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/app_validators.dart';
 import '../../../routes/app_routes.dart';
 
 class ProfileController extends GetxController {
-  String countryCode = '+27';
+  UserModel? user;
+  String countryCode = '+1';
   bool saveChatHistory = true;
   bool usageAnalytics = false;
-  bool marketingEmails = true;
+  bool marketingEmails = false;
+  int unreadNotifications = 0;
+  bool aiDisclaimerAccepted = false;
+  bool isLoading = false;
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchProfile();
+  }
+
+  Future<void> fetchProfile() async {
+    isLoading = true;
+    update();
+
+    final res = await ApiClient.get(ApiEndpoints.me);
+    isLoading = false;
+
+    if (res.success && res.data is Map<String, dynamic>) {
+      final data = res.data as Map<String, dynamic>;
+      user = UserModel.fromJson(data);
+      countryCode = user?.phoneCode ?? '+1';
+      unreadNotifications = data['unreadNotifications'] as int? ?? 0;
+      aiDisclaimerAccepted = data['aiDisclaimerAccepted'] as bool? ?? false;
+
+      final privacy = data['privacy'] as Map<String, dynamic>?;
+      if (privacy != null) {
+        saveChatHistory = privacy['saveChatHistory'] as bool? ?? true;
+        usageAnalytics = privacy['usageAnalytics'] as bool? ?? false;
+        marketingEmails = privacy['marketingEmails'] as bool? ?? false;
+      }
+    }
+    update();
+  }
 
   void updateCountryCode(String value) {
     countryCode = value;
     update();
   }
 
-  void toggleSaveChatHistory(bool value) {
+  Future<void> toggleSaveChatHistory(bool value) async {
     saveChatHistory = value;
     update();
+    await _updatePrivacy();
   }
 
-  void toggleUsageAnalytics(bool value) {
+  Future<void> toggleUsageAnalytics(bool value) async {
     usageAnalytics = value;
     update();
+    await _updatePrivacy();
   }
 
-  void toggleMarketingEmails(bool value) {
+  Future<void> toggleMarketingEmails(bool value) async {
     marketingEmails = value;
     update();
+    await _updatePrivacy();
   }
 
-  void saveProfile({
+  Future<void> _updatePrivacy() async {
+    final res = await ApiClient.patch(
+      ApiEndpoints.mePrivacy,
+      body: {
+        'saveChatHistory': saveChatHistory,
+        'usageAnalytics': usageAnalytics,
+        'marketingEmails': marketingEmails,
+      },
+    );
+    if (!res.success) {
+      AppSnackbar.showError(
+        title: 'Privacy',
+        message: res.message.isNotEmpty ? res.message : 'Failed to update setting.',
+      );
+    }
+  }
+
+  Future<void> saveProfile({
     required String fullName,
     required String email,
     required String phoneNumber,
-  }) {
+  }) async {
     final error = AppValidators.validateRequired(fullName, 'full name') ??
         AppValidators.validateEmail(email) ??
         AppValidators.validatePhone(phoneNumber);
@@ -42,26 +100,85 @@ class ProfileController extends GetxController {
       AppSnackbar.showError(title: 'Edit Profile', message: error);
       return;
     }
-    AppSnackbar.showSuccess(
-      title: 'Edit Profile',
-      message: 'Profile changes saved.',
-    );
-    Get.back();
-  }
 
-  void triggerDataAction(String title, String message, {bool isError = false}) {
-    if (isError) {
-      AppSnackbar.showError(title: title, message: message);
+    isLoading = true;
+    update();
+
+    final res = await ApiClient.multipart(
+      'PATCH',
+      ApiEndpoints.me,
+      fields: {
+        'fullName': fullName.trim(),
+        'phoneCode': countryCode,
+        'phone': phoneNumber.trim(),
+      },
+    );
+
+    isLoading = false;
+    update();
+
+    if (res.success) {
+      await fetchProfile();
+      AppSnackbar.showSuccess(
+        title: 'Edit Profile',
+        message: 'Profile changes saved.',
+      );
+      Get.back();
     } else {
-      AppSnackbar.showSuccess(title: title, message: message);
+      AppSnackbar.showError(
+        title: 'Edit Profile',
+        message: res.message.isNotEmpty ? res.message : 'Failed to update profile.',
+      );
     }
   }
 
-  void deleteAccount() {
-    Get.toNamed(AppRoutes.deleteAccount);
+  Future<void> exportMyData() async {
+    final res = await ApiClient.post(ApiEndpoints.exportData);
+    if (res.success) {
+      AppSnackbar.showSuccess(
+        title: 'Download Data',
+        message: res.message.isNotEmpty
+            ? res.message
+            : 'Data export requested. Check your email.',
+      );
+    } else {
+      AppSnackbar.showError(
+        title: 'Download Data',
+        message: res.message.isNotEmpty ? res.message : 'Export failed.',
+      );
+    }
   }
 
-  void confirmDeleteAccount(String confirmationText) {
+  Future<void> deleteAllChats() async {
+    final res = await ApiClient.delete(ApiEndpoints.deleteAllChats);
+    if (res.success) {
+      AppSnackbar.showSuccess(title: 'Delete Chats', message: 'All chats deleted.');
+    } else {
+      AppSnackbar.showError(
+        title: 'Delete Chats',
+        message: res.message.isNotEmpty ? res.message : 'Failed to delete chats.',
+      );
+    }
+  }
+
+  Future<void> deleteAllDocuments() async {
+    final res = await ApiClient.delete(ApiEndpoints.deleteAllDocuments);
+    if (res.success) {
+      AppSnackbar.showSuccess(
+        title: 'Delete Documents',
+        message: 'All documents deleted.',
+      );
+    } else {
+      AppSnackbar.showError(
+        title: 'Delete Documents',
+        message: res.message.isNotEmpty ? res.message : 'Failed to delete documents.',
+      );
+    }
+  }
+
+  void deleteAccount() => Get.toNamed(AppRoutes.deleteAccount);
+
+  Future<void> confirmDeleteAccount(String confirmationText) async {
     if (confirmationText.trim() != 'DELETE') {
       AppSnackbar.showError(
         title: 'Delete Account',
@@ -69,6 +186,26 @@ class ProfileController extends GetxController {
       );
       return;
     }
-    Get.offAllNamed(AppRoutes.accountDeleted);
+
+    final res = await ApiClient.delete(
+      ApiEndpoints.me,
+      body: {'confirm': 'DELETE', 'reason': 'User requested deletion'},
+    );
+
+    if (res.success) {
+      await TokenStorage.clearTokens();
+      Get.offAllNamed(AppRoutes.accountDeleted);
+    } else {
+      AppSnackbar.showError(
+        title: 'Delete Account',
+        message: res.message.isNotEmpty ? res.message : 'Failed to delete account.',
+      );
+    }
+  }
+
+  Future<void> logout() async {
+    await ApiClient.post(ApiEndpoints.logout);
+    await TokenStorage.clearTokens();
+    Get.offAllNamed(AppRoutes.login);
   }
 }
