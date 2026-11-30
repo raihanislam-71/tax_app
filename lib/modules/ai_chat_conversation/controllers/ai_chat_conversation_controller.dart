@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/constants/api_endpoints.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/utils/app_snackbar.dart';
 import '../../../routes/app_routes.dart';
 import '../models/chat_message_model.dart';
 import '../widgets/out_of_credits_dialog.dart';
@@ -8,46 +11,59 @@ import '../widgets/out_of_credits_dialog.dart';
 class AiChatConversationController extends GetxController {
   final TextEditingController messageController = TextEditingController();
 
-  final String userName = 'Kazuto';
-  int remainingCredits = 1;
-  final List<String> suggestions = const [
+  String userName = 'User';
+  String? activeChatId;
+  int remainingCredits = 250;
+  bool isSending = false;
+  List<String> suggestions = [
     'How can I reduce my income tax?',
     'Tax deduction?',
   ];
-
-  final List<ChatMessageModel> messages = [
-    const ChatMessageModel(
-      text:
-          'Can you explain how standard deductions and write-offs lower my taxable income?',
-      isUser: true,
-      time: '9:41 AM',
-    ),
-    const ChatMessageModel(
-      text:
-          'Tax deductions directly reduce your Adjusted Gross Income (AGI). If you make \$85,000 and claim the \$14,600 standard deduction, your taxable base drops to \$70,400, saving you thousands in higher tax brackets.',
-      isUser: false,
-      bracketSummary: TaxBracketSummary(
-        title: '2024 TAX BRACKET\nFLOW',
-        totalGross: '\$85,000',
-        taxableIncome: '\$70,400',
-        deductionLabel: 'Standard Deduction applied',
-        deductionAmount: '-\$14,600',
-      ),
-    ),
-    const ChatMessageModel(
-      text: 'Give me a real-world example for mileage write-offs.',
-      isUser: true,
-      time: '9:41 AM',
-    ),
-  ];
+  List<ChatMessageModel> messages = [];
 
   @override
   void onInit() {
     super.onInit();
+    _loadSuggestions();
     final arg = Get.arguments;
-    if (arg is String && arg.trim().isNotEmpty) {
+    if (arg is Map && arg['chatId'] is String) {
+      loadChat(arg['chatId'] as String);
+    } else if (arg is String && arg.trim().isNotEmpty) {
       sendMessage(arg.trim());
     }
+  }
+
+  Future<void> _loadSuggestions() async {
+    final res = await ApiClient.get(ApiEndpoints.chatSuggestions);
+    if (res.success && res.data is List) {
+      final list = (res.data as List)
+          .map((e) => e is Map ? (e['text'] ?? e['title'] ?? '').toString() : e.toString())
+          .where((s) => s.isNotEmpty)
+          .toList();
+      if (list.isNotEmpty) {
+        suggestions = list;
+        update();
+      }
+    }
+  }
+
+  Future<void> loadChat(String chatId) async {
+    activeChatId = chatId;
+    isSending = true;
+    update();
+
+    final res = await ApiClient.get(ApiEndpoints.chatDetail(chatId));
+    isSending = false;
+
+    if (res.success && res.data is Map<String, dynamic>) {
+      final data = res.data as Map<String, dynamic>;
+      final rawMsgs = data['messages'] as List<dynamic>? ?? [];
+      messages = rawMsgs
+          .whereType<Map<String, dynamic>>()
+          .map(ChatMessageModel.fromJson)
+          .toList();
+    }
+    update();
   }
 
   void selectSuggestion(String text) {
@@ -56,31 +72,90 @@ class AiChatConversationController extends GetxController {
   }
 
   void startFreshChat() {
+    activeChatId = null;
     messages.clear();
     messageController.clear();
     update();
   }
 
-  void sendMessage([String? overrideText]) {
+  Future<void> sendMessage([String? overrideText]) async {
     final text = (overrideText ?? messageController.text).trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty || isSending) return;
 
-    if (remainingCredits <= 0) {
+    messages.add(ChatMessageModel(text: text, isUser: true));
+    messageController.clear();
+    isSending = true;
+    update();
+
+    final ApiResponse res;
+    if (activeChatId == null) {
+      res = await ApiClient.post(
+        ApiEndpoints.chats,
+        body: {'message': text},
+      );
+    } else {
+      res = await ApiClient.post(
+        ApiEndpoints.chatMessages(activeChatId!),
+        body: {'content': text},
+      );
+    }
+
+    isSending = false;
+
+    if (res.statusCode == 402 || res.code == 'CHAT_LIMIT_REACHED') {
+      messages.removeLast();
+      remainingCredits = 0;
+      update();
       showOutOfCreditsDialog();
       return;
     }
 
-    remainingCredits--;
-    messages.add(ChatMessageModel(text: text, isUser: true, time: '9:41 AM'));
-    messages.add(
-      ChatMessageModel(
-        text:
-            'Thanks for asking about "$text". Connect the AI API to get live tax guidance.',
-        isUser: false,
-      ),
-    );
-    messageController.clear();
+    if (res.success && res.data is Map<String, dynamic>) {
+      final data = res.data as Map<String, dynamic>;
+      if (data['usage'] is Map<String, dynamic>) {
+        final usage = data['usage'] as Map<String, dynamic>;
+        remainingCredits = usage['chatsLeft'] as int? ?? remainingCredits;
+      }
+
+      if (activeChatId == null) {
+        final chat = data['chat'] as Map<String, dynamic>?;
+        activeChatId = chat?['id'] as String?;
+        final rawMsgs = data['messages'] as List<dynamic>? ?? [];
+        messages = rawMsgs
+            .whereType<Map<String, dynamic>>()
+            .map(ChatMessageModel.fromJson)
+            .toList();
+      } else {
+        final assistant = data['assistantMessage'] as Map<String, dynamic>?;
+        if (assistant != null) {
+          messages.add(ChatMessageModel.fromJson(assistant));
+        }
+      }
+    } else {
+      AppSnackbar.showError(
+        title: 'AI Chat',
+        message: res.message.isNotEmpty ? res.message : 'Failed to get response.',
+      );
+    }
     update();
+  }
+
+  Future<void> retryMessage(String messageId) async {
+    if (activeChatId == null || messageId.isEmpty) return;
+    final res = await ApiClient.post(
+      ApiEndpoints.retryMessage(activeChatId!, messageId),
+    );
+    if (res.success && activeChatId != null) {
+      await loadChat(activeChatId!);
+    }
+  }
+
+  Future<void> sendFeedback(String messageId, String? value) async {
+    if (activeChatId == null || messageId.isEmpty) return;
+    await ApiClient.post(
+      ApiEndpoints.messageFeedback(activeChatId!, messageId),
+      body: {'value': value},
+    );
   }
 
   void showOutOfCreditsDialog() {
