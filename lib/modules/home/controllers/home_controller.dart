@@ -1,19 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/constants/api_endpoints.dart';
 import '../../../core/constants/app_assets.dart';
+import '../../../core/network/api_client.dart';
 import '../../../routes/app_routes.dart';
 import '../models/home_models.dart';
 
 class HomeController extends GetxController {
   final TextEditingController questionController = TextEditingController();
 
-  final String userName = 'Shahzaib';
-  final int notificationCount = 3;
-  final String trialRemaining = '23h 45m left';
+  String userName = 'User';
+  int notificationCount = 0;
+  String trialRemaining = 'Free Plan';
+  bool isLoading = false;
 
   int selectedCategoryIndex = 0;
   int currentNavIndex = 0;
+
+  List<String> suggestionChips = [
+    'How can I reduce my income tax?',
+    'Tax deduction?',
+  ];
+
+  List<String> resourceCategories = ['All'];
+  List<RecentActivityModel> recentActivities = [];
+  List<TaxResourceModel> allResources = [];
 
   @override
   void onInit() {
@@ -22,53 +34,71 @@ class HomeController extends GetxController {
     if (arguments is Map && arguments['tabIndex'] is int) {
       currentNavIndex = arguments['tabIndex'] as int;
     }
+    fetchHome();
   }
 
-  final List<String> suggestionChips = const [
-    'How can I reduce my income tax?',
-    'Tax deduction?',
-  ];
+  Future<void> fetchHome() async {
+    isLoading = true;
+    update();
 
-  final List<String> resourceCategories = const [
-    'All',
-    'Tax Basic',
-    'Tax Planning',
-    'Tax Deductions',
-    'Tax Filing',
-  ];
+    final res = await ApiClient.get(ApiEndpoints.home);
+    isLoading = false;
 
-  final List<RecentActivityModel> recentActivities = const [
-    RecentActivityModel(
-      title: 'Income Tax Calculation',
-      subtitle: "Here's how to calculate your income tax..",
-      timeAgo: '26 minutes',
-    ),
-    RecentActivityModel(
-      title: 'Income Tax Calculation',
-      subtitle: "Here's how to calculate your income tax..",
-      timeAgo: '26 minutes',
-    ),
-  ];
+    if (res.success && res.data is Map<String, dynamic>) {
+      final data = res.data as Map<String, dynamic>;
+      final greeting = data['greeting'] as String? ?? '';
+      if (greeting.isNotEmpty) {
+        userName = greeting.replaceFirst(RegExp(r'^Hi,\s*', caseSensitive: false), '');
+      }
+      notificationCount = data['unreadNotifications'] as int? ?? 0;
 
-  final List<TaxResourceModel> allResources = const [
-    TaxResourceModel(
-      category: 'Tax Basics',
-      title: 'Top Tax Deductions\nYou Should Know',
-      tag: 'Tax Deductions',
-      readTime: '7 min read',
-      imageAsset: AppAssets.taxResource2,
-    ),
-    TaxResourceModel(
-      category: 'Tax Basics',
-      title: 'Top Tax Deductions\nYou Should Know',
-      tag: 'Tax Deductions',
-      readTime: '7 min read',
-      imageAsset: AppAssets.taxResource2,
-    ),
-  ];
+      final banner = data['planBanner'] as Map<String, dynamic>?;
+      if (banner != null) {
+        trialRemaining = banner['subtitle'] as String? ??
+            banner['title'] as String? ??
+            'Free Plan';
+      }
+
+      final suggestionsRaw = data['suggestions'] as List<dynamic>?;
+      if (suggestionsRaw != null && suggestionsRaw.isNotEmpty) {
+        suggestionChips = suggestionsRaw
+            .map((e) => e is Map ? (e['text'] ?? e['title'] ?? '').toString() : e.toString())
+            .where((s) => s.isNotEmpty)
+            .toList();
+      }
+
+      final chatsRaw = data['recentChats'] as List<dynamic>?;
+      if (chatsRaw != null) {
+        recentActivities = chatsRaw
+            .whereType<Map<String, dynamic>>()
+            .map(RecentActivityModel.fromJson)
+            .toList();
+      }
+
+      final catsRaw = data['articleCategories'] as List<dynamic>?;
+      if (catsRaw != null) {
+        final names = catsRaw
+            .whereType<Map<String, dynamic>>()
+            .map((e) => e['name'] as String? ?? '')
+            .where((s) => s.isNotEmpty)
+            .toList();
+        resourceCategories = ['All', ...names];
+      }
+
+      final articlesRaw = data['articles'] as List<dynamic>?;
+      if (articlesRaw != null) {
+        allResources = articlesRaw
+            .whereType<Map<String, dynamic>>()
+            .map((e) => TaxResourceModel.fromJson(e, fallbackAsset: AppAssets.taxResource2))
+            .toList();
+      }
+    }
+    update();
+  }
 
   List<TaxResourceModel> get filteredResources {
-    if (selectedCategoryIndex == 0) {
+    if (selectedCategoryIndex == 0 ||
+        selectedCategoryIndex >= resourceCategories.length) {
       return allResources;
     }
     final selected = resourceCategories[selectedCategoryIndex].toLowerCase();
