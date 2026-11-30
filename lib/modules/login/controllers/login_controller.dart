@@ -1,11 +1,16 @@
 import 'package:get/get.dart';
 
+import '../../../core/constants/api_endpoints.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/models/network_models.dart';
+import '../../../core/network/token_storage.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/app_validators.dart';
 import '../../../routes/app_routes.dart';
 
 class LoginController extends GetxController {
   bool isPasswordVisible = false;
+  bool isLoading = false;
 
   void togglePasswordVisibility() {
     isPasswordVisible = !isPasswordVisible;
@@ -16,18 +21,54 @@ class LoginController extends GetxController {
 
   void openCreateAccount() => Get.toNamed(AppRoutes.createAccount);
 
-  void submitLogin({required String email, required String password}) {
+  Future<void> submitLogin({
+    required String email,
+    required String password,
+  }) async {
     final error = AppValidators.validateEmail(email) ??
         AppValidators.validatePassword(password);
     if (error != null) {
       AppSnackbar.showError(title: 'Login', message: error);
       return;
     }
-    AppSnackbar.showSuccess(
-      title: 'Login',
-      message: 'Login successful.',
+
+    isLoading = true;
+    update();
+
+    final request = LoginRequest(
+      email: email.trim(),
+      password: password,
     );
-    // Temporary bypass until login API is integrated.
-    Get.offAllNamed(AppRoutes.home);
+
+    final response = await ApiClient.post(
+      ApiEndpoints.login,
+      body: request.toJson(),
+      withAuth: false,
+    );
+
+    isLoading = false;
+    update();
+
+    if (response.success && response.data != null) {
+      final authData = AuthResponseModel.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+      await TokenStorage.saveTokens(
+        accessToken: authData.accessToken,
+        refreshToken: authData.refreshToken,
+      );
+      AppSnackbar.showSuccess(
+        title: 'Login',
+        message: 'Login successful.',
+      );
+      Get.offAllNamed(AppRoutes.home);
+    } else {
+      AppSnackbar.showError(
+        title: 'Login',
+        message: response.message.isNotEmpty
+            ? response.message
+            : 'Login failed. Please try again.',
+      );
+    }
   }
 }

@@ -1,33 +1,33 @@
 import 'package:get/get.dart';
 
+import '../../../core/constants/api_endpoints.dart';
+import '../../../core/network/api_client.dart';
 import '../models/privacy_policy_model.dart';
 
 class PrivacyPolicyController extends GetxController {
-  final PrivacyPolicyModel section = const PrivacyPolicyModel(
-    title: 'Contents',
-    content:
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do '
-        'eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut '
-        'enim ad minim veniam, quis nostrud exercitation ullamco laboris '
-        'nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in '
-        'reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla '
-        'pariatur. Excepteur sint occaecat cupidatat non proident, sunt in '
-        'culpa qui officia deserunt mollit anim id est laborum.\n\n'
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do '
-        'eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut '
-        'enim ad minim veniam, quis nostrud exercitation ullamco laboris '
-        'nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in '
-        'reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla '
-        'pariatur. Excepteur sint occaecat cupidatat non proident, sunt in '
-        'culpa qui officia deserunt mollit anim id est laborum.\n\n'
-        'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do '
-        'eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut '
-        'enim ad minim veniam, quis nostrud exercitation ullamco laboris '
-        'nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in '
-        'reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla '
-        'pariatur. Excepteur sint occaecat cupidatat non proident, sunt in '
-        'culpa qui officia deserunt mollit anim id est laborum.',
+  PrivacyPolicyModel section = const PrivacyPolicyModel(
+    title: 'Privacy Policy',
+    content: 'Loading...',
   );
 
-  List<String> get paragraphs => section.content.split('\n\n');
+  @override
+  void onInit() {
+    super.onInit();
+    fetchPrivacy();
+  }
+
+  Future<void> fetchPrivacy() async {
+    final res = await ApiClient.get(ApiEndpoints.contentPrivacy, withAuth: false);
+    if (res.success && res.data is Map<String, dynamic>) {
+      final data = res.data as Map<String, dynamic>;
+      section = PrivacyPolicyModel(
+        title: data['title'] as String? ?? 'Privacy Policy',
+        content: data['content'] as String? ?? '',
+      );
+      update();
+    }
+  }
+
+  List<String> get paragraphs =>
+      section.content.split('\n\n').where((p) => p.trim().isNotEmpty).toList();
 }

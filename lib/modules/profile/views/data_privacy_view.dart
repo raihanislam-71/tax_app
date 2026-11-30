@@ -129,9 +129,9 @@ class DataPrivacyView extends StatelessWidget {
 
   Widget _buildDataActionsCard(ProfileController controller) {
     final actions = [
-      (Icons.download_outlined, 'Download my data', () => controller.triggerDataAction('Download Data', 'Preparing your data export...')),
-      (Icons.chat_bubble_outline, 'Delete all chats', () => controller.triggerDataAction('Delete Chats', 'All chats deleted.', isError: true)),
-      (Icons.description_outlined, 'Delete all documents', () => controller.triggerDataAction('Delete Documents', 'All documents deleted.', isError: true)),
+      (Icons.download_outlined, 'Download my data', controller.exportMyData),
+      (Icons.chat_bubble_outline, 'Delete all chats', controller.deleteAllChats),
+      (Icons.description_outlined, 'Delete all documents', controller.deleteAllDocuments),
     ];
     return Container(
       decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(18)),
