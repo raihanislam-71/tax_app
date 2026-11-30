@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:tax_app/AppBinding.dart';
+
+import 'core/network/token_storage.dart';
 import 'core/theme/app_theme.dart';
 import 'routes/app_pages.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await TokenStorage.init();
   runApp(const TaxApp());
 }
 
