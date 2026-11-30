@@ -19,6 +19,23 @@ class FaxHistoryItemModel {
   final String dateTime;
   final FaxStatus status;
 
+  factory FaxHistoryItemModel.fromJson(Map<String, dynamic> json) {
+    final statusStr = (json['status'] as String? ?? 'sending').toLowerCase();
+    final status = switch (statusStr) {
+      'delivered' => FaxStatus.delivered,
+      'failed' => FaxStatus.failed,
+      _ => FaxStatus.sending,
+    };
+    final doc = json['document'] as Map<String, dynamic>?;
+    return FaxHistoryItemModel(
+      id: json['id'] as String? ?? '',
+      fileName: doc?['name'] as String? ?? json['title'] as String? ?? 'Document.pdf',
+      recipient: 'To: ${json['recipientName'] as String? ?? 'Recipient'}',
+      dateTime: json['createdAt'] as String? ?? '',
+      status: status,
+    );
+  }
+
   String get statusLabel {
     switch (status) {
       case FaxStatus.delivered:
