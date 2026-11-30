@@ -13,6 +13,9 @@ dependencies:
   material_ui: ^1.1.0
   cupertino_icons: ^1.0.8
   get: ^4.7.3
+  http: ^1.4.0
+  shared_preferences: ^2.5.3
+  logger: ^2.5.0
 
 dev_dependencies:
   flutter_test:
