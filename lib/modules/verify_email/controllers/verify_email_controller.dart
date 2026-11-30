@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 
+import '../../../core/constants/api_endpoints.dart';
+import '../../../core/network/api_client.dart';
+import '../../../core/network/models/network_models.dart';
+import '../../../core/network/token_storage.dart';
 import '../../../routes/app_routes.dart';
 import '../models/verify_email_model.dart';
 
@@ -11,6 +15,7 @@ class VerifyEmailController extends GetxController {
 
   VerifyEmailModel state = const VerifyEmailModel(email: _defaultEmail);
   String _nextRoute = AppRoutes.home;
+  bool isLoading = false;
   Timer? _resendTimer;
 
   @override
@@ -51,7 +56,9 @@ class VerifyEmailController extends GetxController {
         timer.cancel();
         state = state.copyWith(remainingSeconds: 0);
       } else {
-        state = state.copyWith(remainingSeconds: state.remainingSeconds - 1);
+        state = state.copyWith(
+          remainingSeconds: state.remainingSeconds - 1,
+        );
       }
       update();
     });
@@ -62,8 +69,17 @@ class VerifyEmailController extends GetxController {
     update();
   }
 
-  void resendCode() {
+  Future<void> resendCode() async {
     if (!state.canResend) return;
+
+    final purpose =
+        _nextRoute == AppRoutes.resetPassword ? 'reset' : 'verify';
+    await ApiClient.post(
+      ApiEndpoints.resendOtp,
+      body: {'email': state.email, 'purpose': purpose},
+      withAuth: false,
+    );
+
     _startResendTimer();
     Get.snackbar(
       'Code Sent',
@@ -71,7 +87,7 @@ class VerifyEmailController extends GetxController {
     );
   }
 
-  void verifyEmail() {
+  Future<void> verifyEmail() async {
     if (!state.isCodeComplete) {
       Get.snackbar(
         'Verify Email',
@@ -79,10 +95,67 @@ class VerifyEmailController extends GetxController {
       );
       return;
     }
+
+    isLoading = true;
+    update();
+
     if (_nextRoute == AppRoutes.resetPassword) {
-      Get.offNamed(AppRoutes.resetPassword);
+      await _verifyResetOtp();
     } else {
-      Get.offAllNamed(_nextRoute);
+      await _verifyEmailOtp();
+    }
+
+    isLoading = false;
+    update();
+  }
+
+  Future<void> _verifyEmailOtp() async {
+    final response = await ApiClient.post(
+      ApiEndpoints.verifyEmail,
+      body: {'email': state.email, 'otp': state.otpCode},
+      withAuth: false,
+    );
+
+    if (response.success && response.data != null) {
+      final authData = AuthResponseModel.fromJson(
+        response.data as Map<String, dynamic>,
+      );
+      await TokenStorage.saveTokens(
+        accessToken: authData.accessToken,
+        refreshToken: authData.refreshToken,
+      );
+      Get.offAllNamed(AppRoutes.home);
+    } else {
+      Get.snackbar(
+        'Verification Failed',
+        response.message.isNotEmpty
+            ? response.message
+            : 'Invalid code. Please try again.',
+      );
+    }
+  }
+
+  Future<void> _verifyResetOtp() async {
+    final response = await ApiClient.post(
+      ApiEndpoints.verifyResetOtp,
+      body: {'email': state.email, 'otp': state.otpCode},
+      withAuth: false,
+    );
+
+    if (response.success && response.data != null) {
+      final data = response.data as Map<String, dynamic>;
+      final resetToken = data['resetToken'] as String? ?? '';
+      Get.offNamed(
+        AppRoutes.resetPassword,
+        arguments: {'resetToken': resetToken},
+      );
+    } else {
+      Get.snackbar(
+        'Verification Failed',
+        response.message.isNotEmpty
+            ? response.message
+            : 'Invalid code. Please try again.',
+      );
     }
   }
 
