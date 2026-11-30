@@ -1,0 +1,2 @@
+Public base URL: https://data-kinfolk-stopper.ngrok-free.dev/api/v1
+Demo account demo1@taxreliefgpt.local / Password123
