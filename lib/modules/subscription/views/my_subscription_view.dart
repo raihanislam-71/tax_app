@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../controllers/subscription_controller.dart';
 import '../widgets/my_subscription_cards.dart';
 
@@ -13,35 +14,43 @@ class MySubscriptionView extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetBuilder<SubscriptionController>(
       builder: (controller) {
-        return Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-              ),
-              SafeArea(
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.homepageBg,
+          body: SafeArea(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                   child: Column(
                     children: [
                       _buildHeader(),
                       const SizedBox(height: 18),
-                      const ActivePlanCard(),
+                      ActivePlanCard(
+                        planTitle: controller.activePlanTitle,
+                        price: controller.activePrice,
+                        period: controller.activePeriod,
+                        isActive: controller.isPremium,
+                        renewsAt: controller.renewsAt,
+                      ),
                       const SizedBox(height: 16),
-                      const BillingDetailsCard(),
+                      BillingDetailsCard(
+                        startedAt: controller.startedAt,
+                        nextBilling: controller.isPremium ? controller.renewsAt : '—',
+                        autoRenew: controller.isPremium,
+                      ),
                       const SizedBox(height: 18),
                       _pillButton(
-                        label: 'Change Plan',
+                        label: controller.isPremium ? 'Change Plan' : 'Upgrade to Premium',
                         textColor: AppColors.ink,
                         onTap: controller.openChooseSubscription,
                       ),
-                      const SizedBox(height: 12),
-                      _pillButton(
-                        label: 'Cancel Subscription',
-                        textColor: AppColors.error,
-                        borderColor: const Color(0xFFF3BABA),
-                        onTap: controller.cancelSubscription,
-                      ),
+                      if (controller.isPremium) ...[
+                        const SizedBox(height: 12),
+                        _pillButton(
+                          label: controller.isLoading ? 'Cancelling...' : 'Cancel Subscription',
+                          textColor: AppColors.error,
+                          borderColor: const Color(0xFFF3BABA),
+                          onTap: controller.isLoading ? () {} : controller.cancelSubscription,
+                        ),
+                      ],
                       const SizedBox(height: 16),
                       const Text(
                         'Subscriptions are managed by the App Store. Cancelling opens your App Store subscription settings. You keep Premium until the end of the paid period.',
@@ -75,8 +84,6 @@ class MySubscriptionView extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
-          ),
         );
       },
     );

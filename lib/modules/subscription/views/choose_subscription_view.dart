@@ -58,12 +58,12 @@ class ChooseSubscriptionView extends StatelessWidget {
                     ),
                     const SizedBox(height: 22),
                     SubscriptionPlanCard(
-                      price: '£0.00',
+                      price: '\$0.00',
                       period: controller.periodLabel,
                       isSelected: controller.selectedPlanIndex == 0,
                       onTap: () => controller.selectPlan(0),
-                      features: const [
-                        '250 AI Chat',
+                      features: [
+                        controller.freeChatFeatureLabel,
                         'Access to Free Resources',
                       ],
                     ),
@@ -84,7 +84,7 @@ class ChooseSubscriptionView extends StatelessWidget {
                       width: double.infinity,
                       height: 50,
                       child: ElevatedButton(
-                        onPressed: controller.subscribeNow,
+                        onPressed: controller.isLoading ? null : controller.subscribeNow,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.white,
                           foregroundColor: AppColors.primary,
@@ -93,13 +93,21 @@ class ChooseSubscriptionView extends StatelessWidget {
                             borderRadius: BorderRadius.circular(999),
                           ),
                         ),
-                        child: const Text(
-                          'Subscribe Now',
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                        child: controller.isLoading
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2.2),
+                              )
+                            : Text(
+                                controller.selectedPlanIndex == 1 && controller.isPremium
+                                    ? 'Switch / Keep Premium'
+                                    : 'Subscribe Now',
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                       ),
                     ),
                   ],
