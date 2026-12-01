@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../controllers/support_request_sent_controller.dart';
 
 class SupportRequestSentView extends GetView<SupportRequestSentController> {
@@ -10,13 +11,9 @@ class SupportRequestSentView extends GetView<SupportRequestSentController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-          ),
-          SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.homepageBg,
+      body: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) => SingleChildScrollView(
                 child: ConstrainedBox(
@@ -50,8 +47,6 @@ class SupportRequestSentView extends GetView<SupportRequestSentController> {
                 ),
               ),
             ),
-          ),
-        ],
       ),
     );
   }

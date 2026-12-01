@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../controllers/contact_support_controller.dart';
 import '../widgets/dashed_attachment_button.dart';
@@ -16,13 +17,9 @@ class ContactSupportView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<ContactSupportController>(
-      builder: (controller) => Scaffold(
-        body: Stack(
-          children: [
-            Positioned.fill(
-              child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-            ),
-            SafeArea(
+      builder: (controller) => AppBackgroundScaffold(
+        backgroundAsset: AppAssets.homepageBg,
+        body: SafeArea(
               child: Form(
                 key: controller.formKey,
                 child: SingleChildScrollView(
@@ -90,8 +87,6 @@ class ContactSupportView extends StatelessWidget {
                 ),
               ),
             ),
-          ],
-        ),
       ),
     );
   }

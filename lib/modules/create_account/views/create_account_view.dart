@@ -5,6 +5,8 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/app_validators.dart';
+import '../../../core/utils/password_text_editing_controller.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../controllers/create_account_controller.dart';
@@ -23,8 +25,8 @@ class _CreateAccountViewState extends State<CreateAccountView> {
   final _fullNameController = TextEditingController();
   final _emailController = TextEditingController();
   final _phoneController = TextEditingController();
-  final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
+  final _passwordController = PasswordTextEditingController();
+  final _confirmPasswordController = PasswordTextEditingController();
   late final CreateAccountController _accountController;
 
   @override
@@ -62,13 +64,9 @@ class _CreateAccountViewState extends State<CreateAccountView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SizedBox.expand(
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            image: DecorationImage(image: AssetImage(AppAssets.loginBackground), fit: BoxFit.cover),
-          ),
-          child: SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.loginBackground,
+      body: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
@@ -89,14 +87,14 @@ class _CreateAccountViewState extends State<CreateAccountView> {
                               const SizedBox(height: 20),
                               CreateAccountInputField(
                                 label: 'Full Name',
-                                hint: 'Enter Your Full Name',
+                                hint: 'Enter your full name',
                                 controller: _fullNameController,
                                 validator: (v) => AppValidators.validateRequired(v ?? '', 'full name'),
                               ),
                               const SizedBox(height: 12),
                               CreateAccountInputField(
                                 label: 'Email Address',
-                                hint: 'Enter Your Email',
+                                hint: 'Enter your email',
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,
                                 validator: (v) => AppValidators.validateEmail(v ?? ''),
@@ -113,7 +111,7 @@ class _CreateAccountViewState extends State<CreateAccountView> {
                               const SizedBox(height: 12),
                               CreateAccountInputField(
                                 label: 'Password',
-                                hint: 'Enter Your Password',
+                                hint: 'Enter your password',
                                 controller: _passwordController,
                                 obscureText: !accountController.isPasswordVisible,
                                 onVisibilityPressed: accountController.togglePasswordVisibility,
@@ -122,14 +120,19 @@ class _CreateAccountViewState extends State<CreateAccountView> {
                               const SizedBox(height: 12),
                               CreateAccountInputField(
                                 label: 'Confirm Password',
-                                hint: 'Confirm Your Password',
+                                hint: 'Confirm your password',
                                 controller: _confirmPasswordController,
                                 obscureText: !accountController.isConfirmPasswordVisible,
                                 onVisibilityPressed: accountController.toggleConfirmPasswordVisibility,
                                 validator: (v) => AppValidators.validateConfirmPassword(v ?? '', _passwordController.text),
                               ),
                               const SizedBox(height: 20),
-                              PrimaryButton(label: 'Create Account', height: 52, onPressed: _submitCreateAccount),
+                              PrimaryButton(
+                                label: 'Create Account',
+                                height: 56,
+                                isLoading: accountController.isLoading,
+                                onPressed: _submitCreateAccount,
+                              ),
                               const SizedBox(height: 16),
                               _loginPrompt(accountController),
                               const SizedBox(height: 20),
@@ -142,8 +145,6 @@ class _CreateAccountViewState extends State<CreateAccountView> {
                 );
               },
             ),
-          ),
-        ),
       ),
     );
   }

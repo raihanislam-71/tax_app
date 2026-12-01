@@ -58,13 +58,16 @@ class CountryPhoneField extends StatelessWidget {
             style: const TextStyle(fontSize: 14.5, color: AppColors.primary),
             decoration: InputDecoration(
               isDense: true,
-              hintText: '82 555 1234',
-              hintStyle: AppTextStyles.body.copyWith(fontSize: 14),
+              hintText: 'Enter phone number',
+              hintStyle: AppTextStyles.body.copyWith(
+                fontSize: 14,
+                color: AppColors.lightGrey,
+              ),
               filled: true,
               fillColor: AppColors.white,
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 14,
+                horizontal: 18,
+                vertical: 15,
               ),
               enabledBorder: _border(),
               focusedBorder: _border(AppColors.cyan),
