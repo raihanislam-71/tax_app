@@ -49,12 +49,19 @@ class AppTextField extends StatelessWidget {
           decoration: InputDecoration(
             isDense: true,
             hintText: hint,
-            hintStyle: AppTextStyles.body.copyWith(fontSize: 14),
+            hintStyle: AppTextStyles.body.copyWith(
+              fontSize: 14,
+              color: AppColors.lightGrey,
+            ),
             filled: true,
             fillColor: AppColors.white,
             contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
+              horizontal: 18,
+              vertical: 15,
+            ),
+            suffixIconConstraints: const BoxConstraints(
+              minWidth: 44,
+              minHeight: 44,
             ),
             suffixIcon: onVisibilityPressed == null
                 ? null
