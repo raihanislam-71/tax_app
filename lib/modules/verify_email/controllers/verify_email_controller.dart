@@ -6,7 +6,10 @@ import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/models/network_models.dart';
 import '../../../core/network/token_storage.dart';
+import '../../../core/utils/app_snackbar.dart';
 import '../../../routes/app_routes.dart';
+import '../../home/controllers/home_controller.dart';
+import '../../profile/controllers/profile_controller.dart';
 import '../models/verify_email_model.dart';
 
 class VerifyEmailController extends GetxController {
@@ -74,24 +77,33 @@ class VerifyEmailController extends GetxController {
 
     final purpose =
         _nextRoute == AppRoutes.resetPassword ? 'reset' : 'verify';
-    await ApiClient.post(
+    final response = await ApiClient.post(
       ApiEndpoints.resendOtp,
       body: {'email': state.email, 'purpose': purpose},
       withAuth: false,
     );
 
-    _startResendTimer();
-    Get.snackbar(
-      'Code Sent',
-      'A new verification code was sent to ${state.email}.',
-    );
+    if (response.success) {
+      _startResendTimer();
+      AppSnackbar.showSuccess(
+        title: 'Code Sent',
+        message: 'A new verification code was sent to ${state.email}.',
+      );
+    } else {
+      AppSnackbar.showError(
+        title: 'Resend Code',
+        message: response.message.isNotEmpty
+            ? response.message
+            : 'Could not resend code. Please try again.',
+      );
+    }
   }
 
   Future<void> verifyEmail() async {
     if (!state.isCodeComplete) {
-      Get.snackbar(
-        'Verify Email',
-        'Please enter the complete 6-digit verification code.',
+      AppSnackbar.showError(
+        title: 'Verify Email',
+        message: 'Please enter the complete 6-digit verification code.',
       );
       return;
     }
@@ -124,11 +136,17 @@ class VerifyEmailController extends GetxController {
         accessToken: authData.accessToken,
         refreshToken: authData.refreshToken,
       );
+      if (Get.isRegistered<HomeController>()) {
+        Get.find<HomeController>().fetchHome();
+      }
+      if (Get.isRegistered<ProfileController>()) {
+        Get.find<ProfileController>().fetchProfile();
+      }
       Get.offAllNamed(AppRoutes.home);
     } else {
-      Get.snackbar(
-        'Verification Failed',
-        response.message.isNotEmpty
+      AppSnackbar.showError(
+        title: 'Verification Failed',
+        message: response.message.isNotEmpty
             ? response.message
             : 'Invalid code. Please try again.',
       );
@@ -150,9 +168,9 @@ class VerifyEmailController extends GetxController {
         arguments: {'resetToken': resetToken},
       );
     } else {
-      Get.snackbar(
-        'Verification Failed',
-        response.message.isNotEmpty
+      AppSnackbar.showError(
+        title: 'Verification Failed',
+        message: response.message.isNotEmpty
             ? response.message
             : 'Invalid code. Please try again.',
       );

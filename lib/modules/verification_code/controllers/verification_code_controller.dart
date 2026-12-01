@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
+import '../../../core/utils/app_snackbar.dart';
 import '../../../routes/app_routes.dart';
 import '../models/verification_code_model.dart';
 
@@ -35,9 +36,9 @@ class VerificationCodeController extends GetxController {
     final updated = state.copyWith(email: trimmed);
 
     if (trimmed.isEmpty || !updated.isValidEmail) {
-      Get.snackbar(
-        'Account Recovery',
-        'Please enter a valid email address.',
+      AppSnackbar.showError(
+        title: 'Account Recovery',
+        message: 'Please enter a valid email address.',
       );
       return;
     }
@@ -64,13 +65,11 @@ class VerificationCodeController extends GetxController {
         },
       );
     } else {
-      // API always returns 200, so we navigate anyway
-      Get.toNamed(
-        AppRoutes.verifyEmail,
-        arguments: {
-          'email': trimmed,
-          'nextRoute': AppRoutes.resetPassword,
-        },
+      AppSnackbar.showError(
+        title: 'Account Recovery',
+        message: response.message.isNotEmpty
+            ? response.message
+            : 'Failed to send verification code. Please try again.',
       );
     }
   }
