@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
 import '../constants/app_text_styles.dart';
+import '../utils/password_text_editing_controller.dart';
 
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -33,6 +34,13 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final passwordController = controller is PasswordTextEditingController
+        ? controller as PasswordTextEditingController
+        : null;
+    if (passwordController != null) {
+      passwordController.obscureText = obscureText;
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -40,8 +48,13 @@ class AppTextField extends StatelessWidget {
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
-          obscureText: obscureText,
-          keyboardType: keyboardType,
+          obscureText: passwordController == null && obscureText,
+          autocorrect: passwordController == null && !obscureText,
+          enableSuggestions: passwordController == null && !obscureText,
+          enableInteractiveSelection: !obscureText,
+          keyboardType: passwordController != null && obscureText
+              ? TextInputType.visiblePassword
+              : keyboardType,
           textInputAction: textInputAction,
           validator: validator,
           autovalidateMode: AutovalidateMode.onUserInteraction,

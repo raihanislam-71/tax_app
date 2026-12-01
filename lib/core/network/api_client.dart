@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import '../constants/api_endpoints.dart';
 import 'api_logger.dart';
@@ -57,13 +58,15 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
     bool withAuth = true,
+    Duration timeout = const Duration(seconds: 10),
   }) async {
     final uri = _uri(path);
     return _send(
       'POST',
       uri,
-      body: body,
       withAuth: withAuth,
+      timeout: timeout,
+      body: body,
       sendFn: () => _client.post(
         uri,
         headers: _headers(withAuth: withAuth),
@@ -116,6 +119,8 @@ class ApiClient {
     Map<String, String>? fields,
     String? fileField,
     String? filePath,
+    List<int>? fileBytes,
+    String? fileName,
     bool withAuth = true,
   }) async {
     final uri = _uri(path);
@@ -125,8 +130,24 @@ class ApiClient {
         final req = http.MultipartRequest(method, uri);
         req.headers.addAll(_headers(withAuth: withAuth, isJson: false));
         if (fields != null) req.fields.addAll(fields);
-        if (fileField != null && filePath != null && filePath.isNotEmpty) {
-          req.files.add(await http.MultipartFile.fromPath(fileField, filePath));
+        if (fileField != null && fileBytes != null && fileBytes.isNotEmpty) {
+          final resolvedName = fileName ?? 'avatar.jpg';
+          req.files.add(
+            http.MultipartFile.fromBytes(
+              fileField,
+              fileBytes,
+              filename: resolvedName,
+              contentType: _mediaTypeForName(resolvedName),
+            ),
+          );
+        } else if (fileField != null && filePath != null && filePath.isNotEmpty) {
+          req.files.add(
+            await http.MultipartFile.fromPath(
+              fileField,
+              filePath,
+              contentType: _mediaTypeForName(filePath),
+            ),
+          );
         }
         final streamed = await _client.send(req);
         return http.Response.fromStream(streamed);
@@ -143,18 +164,27 @@ class ApiClient {
     }
   }
 
+  static MediaType _mediaTypeForName(String name) {
+    final lower = name.toLowerCase();
+    if (lower.endsWith('.pdf')) return MediaType('application', 'pdf');
+    if (lower.endsWith('.png')) return MediaType('image', 'png');
+    if (lower.endsWith('.webp')) return MediaType('image', 'webp');
+    return MediaType('image', 'jpeg');
+  }
+
   static Future<ApiResponse> _send(
     String method,
     Uri uri, {
     Object? body,
     required bool withAuth,
+    Duration timeout = const Duration(seconds: 10),
     required Future<http.Response> Function() sendFn,
   }) async {
     ApiLogger.request(method, uri, body: body);
     try {
-      var res = await sendFn();
+      var res = await sendFn().timeout(timeout);
       if (res.statusCode == 401 && withAuth && await refreshToken()) {
-        res = await sendFn();
+        res = await sendFn().timeout(timeout);
       }
       return _parseResponse(res);
     } catch (e) {

@@ -12,7 +12,6 @@ abstract final class AppRoutes {
   // Main & Notifications
   static const String home = '/home';
   static const String notifications = '/notifications';
-  static const String notificationUpdates = '/notification-updates';
 
   // AI Chat
   static const String aiChat = '/ai-chat';
