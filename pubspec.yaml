@@ -14,8 +14,13 @@ dependencies:
   cupertino_icons: ^1.0.8
   get: ^4.7.3
   http: ^1.4.0
+  http_parser: ^4.1.2
   shared_preferences: ^2.5.3
   logger: ^2.5.0
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+  url_launcher: ^6.3.3
+  geolocator: ^14.1.2
 
 dev_dependencies:
   flutter_test:
