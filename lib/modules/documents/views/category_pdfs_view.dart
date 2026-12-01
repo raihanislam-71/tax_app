@@ -61,7 +61,7 @@ class CategoryPdfsView extends StatelessWidget {
                           title: 'Upload Your Documents',
                           subtitle: 'Securely store your important tax files.',
                           buttonLabel: 'Upload Document',
-                          onSendFax: controller.openUploadSheet,
+                          onSendFax: () => controller.openUploadSheet(category: categoryKey),
                         ),
                         const SizedBox(height: 12),
                         Container(

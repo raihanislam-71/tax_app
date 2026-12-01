@@ -70,7 +70,7 @@ class _PreviewEditViewState extends State<PreviewEditView> {
         arg.title,
         null,
         arg.isIrsForm ? 'other' : (arg.category.isNotEmpty ? arg.category : 'other'),
-        arg.id.isNotEmpty ? arg.id : null,
+        arg.isIrsForm || arg.id.isEmpty ? null : arg.id,
       );
     }
     if (arg is Map) {
@@ -80,7 +80,7 @@ class _PreviewEditViewState extends State<PreviewEditView> {
       final cat = (doc != null && !doc.isIrsForm && doc.category.isNotEmpty)
           ? doc.category
           : 'other';
-      final id = doc != null && doc.id.isNotEmpty ? doc.id : null;
+      final id = (doc != null && !doc.isIrsForm && doc.id.isNotEmpty) ? doc.id : null;
       return (title, nextRoute, cat, id);
     }
     return ('Form 1040', null, 'other', null);

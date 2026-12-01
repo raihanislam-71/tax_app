@@ -266,8 +266,10 @@ class DocumentsController extends GetxController {
     update();
   }
 
-  Future<void> uploadDocumentFile({
-    required String filePath,
+  Future<bool> uploadDocumentFile({
+    String? filePath,
+    Uint8List? fileBytes,
+    String? fileName,
     String category = 'other',
     String? name,
   }) async {
@@ -283,18 +285,21 @@ class DocumentsController extends GetxController {
       },
       fileField: 'file',
       filePath: filePath,
+      fileBytes: fileBytes,
+      fileName: fileName,
     );
 
     isLoading = false;
     if (res.success) {
       await fetchAll();
-      openUploadSuccessSheet();
+      return true;
     } else {
       update();
       AppSnackbar.showError(
         title: 'Documents',
         message: res.message.isNotEmpty ? res.message : 'Upload failed.',
       );
+      return false;
     }
   }
 
@@ -463,22 +468,31 @@ class DocumentsController extends GetxController {
     }
   }
 
-  void openUploadSheet() {
+  void openUploadSheet({String category = 'other'}) {
     Get.bottomSheet(
       UploadDocumentSheet(
-        onUpload: () {
-          Get.back();
-          AppSnackbar.showInfo(
-            title: 'Documents',
-            message: 'Select a PDF, JPG, or PNG file to upload.',
+        onUploadFile: (picked) async {
+          final ok = await uploadDocumentFile(
+            filePath: picked.path,
+            fileBytes: picked.bytes,
+            fileName: picked.name,
+            category: category,
+            name: picked.name,
           );
+          if (ok) {
+            Future.delayed(
+              const Duration(milliseconds: 250),
+              () => openUploadSuccessSheet(category: category),
+            );
+          }
+          return ok;
         },
       ),
       isScrollControlled: true,
     );
   }
 
-  void openUploadSuccessSheet() {
+  void openUploadSuccessSheet({String category = 'other'}) {
     Get.bottomSheet(
       DocumentsStatusSheet(
         imageAsset: AppAssets.uploadSuccess3d,
@@ -487,7 +501,7 @@ class DocumentsController extends GetxController {
         primaryLabel: 'Upload Another',
         onPrimaryTap: () {
           Get.back();
-          openUploadSheet();
+          openUploadSheet(category: category);
         },
       ),
     );
