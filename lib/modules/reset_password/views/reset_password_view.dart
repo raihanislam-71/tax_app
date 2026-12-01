@@ -4,7 +4,9 @@ import 'package:get/get.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/app_validators.dart';
+import '../../../core/utils/password_text_editing_controller.dart';
 import '../../../core/widgets/account_recovery_heading.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/circular_back_button.dart';
 import '../../../core/widgets/primary_button.dart';
@@ -19,9 +21,9 @@ class ResetPasswordView extends StatefulWidget {
 
 class _ResetPasswordViewState extends State<ResetPasswordView> {
   final _formKey = GlobalKey<FormState>();
-  final _currentPasswordController = TextEditingController();
-  final _newPasswordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
+  final _currentPasswordController = PasswordTextEditingController();
+  final _newPasswordController = PasswordTextEditingController();
+  final _confirmPasswordController = PasswordTextEditingController();
   late final ResetPasswordController _controller;
 
   @override
@@ -55,16 +57,9 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SizedBox.expand(
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(AppAssets.loginBackground),
-              fit: BoxFit.cover,
-            ),
-          ),
-          child: SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.loginBackground,
+      body: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
@@ -90,21 +85,23 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                                       'Enter your new password and make sure you remember it',
                                 ),
                                 const SizedBox(height: 26),
-                                AppTextField(
-                                  label: 'Password',
-                                  hint: '••••••••',
-                                  controller: _currentPasswordController,
-                                  obscureText: !model.isCurrentPasswordVisible,
-                                  onVisibilityPressed:
-                                      controller.toggleCurrentPasswordVisibility,
-                                  textInputAction: TextInputAction.next,
-                                  validator: (v) =>
-                                      AppValidators.validatePassword(v ?? ''),
-                                ),
-                                const SizedBox(height: 16),
+                                if (!controller.isResetFlow) ...[
+                                  AppTextField(
+                                    label: 'Current Password',
+                                    hint: 'Enter current password',
+                                    controller: _currentPasswordController,
+                                    obscureText: !model.isCurrentPasswordVisible,
+                                    onVisibilityPressed: controller
+                                        .toggleCurrentPasswordVisibility,
+                                    textInputAction: TextInputAction.next,
+                                    validator: (v) =>
+                                        AppValidators.validatePassword(v ?? ''),
+                                  ),
+                                  const SizedBox(height: 16),
+                                ],
                                 AppTextField(
                                   label: 'New Password',
-                                  hint: '••••••••',
+                                  hint: 'Enter new password',
                                   controller: _newPasswordController,
                                   obscureText: !model.isNewPasswordVisible,
                                   onVisibilityPressed:
@@ -116,7 +113,7 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                                 const SizedBox(height: 16),
                                 AppTextField(
                                   label: 'Confirm Password',
-                                  hint: '••••••••',
+                                  hint: 'Confirm new password',
                                   controller: _confirmPasswordController,
                                   obscureText: !model.isConfirmPasswordVisible,
                                   onVisibilityPressed:
@@ -131,7 +128,8 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                                 const SizedBox(height: 26),
                                 PrimaryButton(
                                   label: 'Save Changes',
-                                  height: 52,
+                                  height: 56,
+                                  isLoading: controller.isLoading,
                                   onPressed: _submit,
                                 ),
                                 const SizedBox(height: 20),
@@ -145,8 +143,6 @@ class _ResetPasswordViewState extends State<ResetPasswordView> {
                 );
               },
             ),
-          ),
-        ),
       ),
     );
   }

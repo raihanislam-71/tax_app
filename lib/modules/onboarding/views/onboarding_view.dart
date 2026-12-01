@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../controllers/onboarding_controller.dart';
@@ -13,16 +14,9 @@ class OnboardingView extends GetView<OnboardingController> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SizedBox.expand(
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(AppAssets.createAccountBackground),
-              fit: BoxFit.cover,
-            ),
-          ),
-          child: SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.createAccountBackground,
+      body: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
@@ -77,8 +71,6 @@ class OnboardingView extends GetView<OnboardingController> {
                 );
               },
             ),
-          ),
-        ),
       ),
     );
   }

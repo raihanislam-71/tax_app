@@ -15,6 +15,8 @@ class ResetPasswordController extends GetxController {
   bool isLoading = false;
   String? _resetToken;
 
+  bool get isResetFlow => _resetToken != null && _resetToken!.isNotEmpty;
+
   @override
   void onInit() {
     super.onInit();
@@ -123,7 +125,8 @@ class ResetPasswordController extends GetxController {
     if (Get.isDialogOpen ?? false) {
       Get.back();
     }
-    Get.offAllNamed(AppRoutes.home);
+    final hasToken = (TokenStorage.getAccessToken() ?? '').isNotEmpty;
+    Get.offAllNamed(hasToken ? AppRoutes.home : AppRoutes.login);
   }
 
   void goBack() => Get.back();

@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:get/get.dart';
 
 import '../../../core/constants/api_endpoints.dart';
@@ -6,16 +7,23 @@ import '../../../core/network/models/network_models.dart';
 import '../../../core/network/token_storage.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/app_validators.dart';
+import '../../../core/utils/camera_capture.dart';
+import '../../../core/utils/image_picker_helper.dart';
 import '../../../routes/app_routes.dart';
+import '../../home/controllers/home_controller.dart';
+import '../widgets/logout_confirmation_dialog.dart';
 
 class ProfileController extends GetxController {
   UserModel? user;
+  Uint8List? pickedAvatarBytes;
+  String? pickedAvatarName;
   String countryCode = '+1';
   bool saveChatHistory = true;
   bool usageAnalytics = false;
   bool marketingEmails = false;
   int unreadNotifications = 0;
   bool aiDisclaimerAccepted = false;
+  bool isPremium = false;
   bool isLoading = false;
 
   @override
@@ -37,6 +45,10 @@ class ProfileController extends GetxController {
       countryCode = user?.phoneCode ?? '+1';
       unreadNotifications = data['unreadNotifications'] as int? ?? 0;
       aiDisclaimerAccepted = data['aiDisclaimerAccepted'] as bool? ?? false;
+      final tier = (data['tier'] ?? data['planKey'] ?? (data['subscription'] is Map ? (data['subscription'] as Map)['tier'] : null) ?? '')
+          .toString()
+          .toLowerCase();
+      isPremium = tier == 'premium' || tier == 'monthly' || tier == 'annual';
 
       final privacy = data['privacy'] as Map<String, dynamic>?;
       if (privacy != null) {
@@ -50,6 +62,16 @@ class ProfileController extends GetxController {
 
   void updateCountryCode(String value) {
     countryCode = value;
+    update();
+  }
+
+  Future<void> pickAvatar({required bool fromCamera}) async {
+    final picked = fromCamera
+        ? await captureCameraPhoto()
+        : await pickImage(fromCamera: false);
+    if (picked == null) return;
+    pickedAvatarBytes = picked.bytes;
+    pickedAvatarName = picked.name;
     update();
   }
 
@@ -109,9 +131,13 @@ class ProfileController extends GetxController {
       ApiEndpoints.me,
       fields: {
         'fullName': fullName.trim(),
+        'email': email.trim(),
         'phoneCode': countryCode,
         'phone': phoneNumber.trim(),
       },
+      fileField: pickedAvatarBytes != null ? 'avatar' : null,
+      fileBytes: pickedAvatarBytes,
+      fileName: pickedAvatarName,
     );
 
     isLoading = false;
@@ -119,6 +145,11 @@ class ProfileController extends GetxController {
 
     if (res.success) {
       await fetchProfile();
+      if (Get.isRegistered<HomeController>() && user != null) {
+        final home = Get.find<HomeController>();
+        home.userName = user!.fullName;
+        home.update();
+      }
       AppSnackbar.showSuccess(
         title: 'Edit Profile',
         message: 'Profile changes saved.',
@@ -152,7 +183,7 @@ class ProfileController extends GetxController {
   Future<void> deleteAllChats() async {
     final res = await ApiClient.delete(ApiEndpoints.deleteAllChats);
     if (res.success) {
-      AppSnackbar.showSuccess(title: 'Delete Chats', message: 'All chats deleted.');
+      AppSnackbar.showDelete(title: 'Delete Chats', message: 'All chats deleted.');
     } else {
       AppSnackbar.showError(
         title: 'Delete Chats',
@@ -164,7 +195,7 @@ class ProfileController extends GetxController {
   Future<void> deleteAllDocuments() async {
     final res = await ApiClient.delete(ApiEndpoints.deleteAllDocuments);
     if (res.success) {
-      AppSnackbar.showSuccess(
+      AppSnackbar.showDelete(
         title: 'Delete Documents',
         message: 'All documents deleted.',
       );
@@ -201,6 +232,17 @@ class ProfileController extends GetxController {
         message: res.message.isNotEmpty ? res.message : 'Failed to delete account.',
       );
     }
+  }
+
+  void confirmLogout() {
+    Get.dialog(
+      LogoutConfirmationDialog(
+        onConfirm: () {
+          Get.back();
+          logout();
+        },
+      ),
+    );
   }
 
   Future<void> logout() async {

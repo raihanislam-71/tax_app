@@ -29,7 +29,7 @@ class ProfileTabBody extends StatelessWidget {
               const SizedBox(height: 14),
               _buildUserCard(controller),
               const SizedBox(height: 14),
-              _buildUpgradeBanner(),
+              _buildUpgradeBanner(controller),
               const SizedBox(height: 14),
               _buildMenuCard(),
               const SizedBox(height: 12),
@@ -54,7 +54,26 @@ class ProfileTabBody extends StatelessWidget {
             decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(999)),
             child: Row(
               children: [
-                const Icon(Icons.notifications_none_rounded, size: 17, color: AppColors.ink),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    const Icon(Icons.notifications_none_rounded, size: 17, color: AppColors.ink),
+                    if (unreadCount > 0)
+                      Positioned(
+                        right: -2,
+                        top: -2,
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: AppColors.error,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: AppColors.white, width: 1.2),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
                 const SizedBox(width: 4),
                 Text('$unreadCount', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
               ],
@@ -80,7 +99,17 @@ class ProfileTabBody extends StatelessWidget {
         child: Row(
           children: [
             ClipOval(
-              child: Image.asset(AppAssets.avatar, width: 48, height: 48, fit: BoxFit.cover),
+              child: controller.pickedAvatarBytes != null
+                  ? Image.memory(controller.pickedAvatarBytes!, width: 48, height: 48, fit: BoxFit.cover)
+                  : (controller.user?.avatar != null && controller.user!.avatar!.isNotEmpty
+                      ? Image.network(
+                          controller.user!.avatar!,
+                          width: 48,
+                          height: 48,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Image.asset(AppAssets.avatar, width: 48, height: 48, fit: BoxFit.cover),
+                        )
+                      : Image.asset(AppAssets.avatar, width: 48, height: 48, fit: BoxFit.cover)),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -100,7 +129,8 @@ class ProfileTabBody extends StatelessWidget {
     );
   }
 
-  Widget _buildUpgradeBanner() {
+  Widget _buildUpgradeBanner(ProfileController controller) {
+    final isPremium = controller.isPremium;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -111,26 +141,39 @@ class ProfileTabBody extends StatelessWidget {
         children: [
           Image.asset(AppAssets.goldCrown, width: 28, height: 28),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Upgrade to Premium', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: AppColors.white)),
-                SizedBox(height: 3),
-                Text('Upgrade to Premium for a personalized experience.', style: TextStyle(fontSize: 11.5, color: AppColors.lightGrey)),
+                Text(
+                  isPremium ? 'Premium Active' : 'Upgrade to Premium',
+                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: AppColors.white),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  isPremium
+                      ? 'All premium features are unlocked.'
+                      : 'Upgrade to Premium for a personalized experience.',
+                  style: const TextStyle(fontSize: 11.5, color: AppColors.lightGrey),
+                ),
               ],
             ),
           ),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: () => Get.toNamed(AppRoutes.upgrade),
+            onTap: () => Get.toNamed(
+              isPremium ? AppRoutes.mySubscription : AppRoutes.upgrade,
+            ),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
                 color: const Color(0xFF2E343D),
                 borderRadius: BorderRadius.circular(999),
               ),
-              child: const Text('Upgrade >', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.white)),
+              child: Text(
+                isPremium ? 'Manage >' : 'Upgrade >',
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.white),
+              ),
             ),
           ),
         ],
@@ -179,7 +222,7 @@ class ProfileTabBody extends StatelessWidget {
 
   Widget _buildLogoutCard(ProfileController controller) {
     return InkWell(
-      onTap: controller.logout,
+      onTap: controller.confirmLogout,
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
