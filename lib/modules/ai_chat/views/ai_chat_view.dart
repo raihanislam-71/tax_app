@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../controllers/ai_chat_controller.dart';
 import '../widgets/disclaimer_card.dart';
@@ -14,36 +15,31 @@ class AiChatView extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetBuilder<AiChatController>(
       builder: (controller) {
-        return Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-              ),
-              SafeArea(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
-                  child: Column(
-                    children: [
-                      _buildHeader(),
-                      const SizedBox(height: 28),
-                      _buildHeroSection(),
-                      const SizedBox(height: 24),
-                      const DisclaimerCard(),
-                      const SizedBox(height: 20),
-                      _buildCheckbox(controller),
-                      const SizedBox(height: 20),
-                      PrimaryButton(
-                        label: 'Start Chatting',
-                        onPressed: controller.startChatting,
-                      ),
-                      const SizedBox(height: 14),
-                      _buildDisclaimerLink(),
-                    ],
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.homepageBg,
+          body: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+              child: Column(
+                children: [
+                  _buildHeader(),
+                  const SizedBox(height: 28),
+                  _buildHeroSection(),
+                  const SizedBox(height: 24),
+                  const DisclaimerCard(),
+                  const SizedBox(height: 20),
+                  _buildCheckbox(controller),
+                  const SizedBox(height: 20),
+                  PrimaryButton(
+                    label: 'Start Chatting',
+                    isLoading: controller.isLoading,
+                    onPressed: controller.startChatting,
                   ),
-                ),
+                  const SizedBox(height: 14),
+                  _buildDisclaimerLink(controller),
+                ],
               ),
-            ],
+            ),
           ),
         );
       },
@@ -155,9 +151,9 @@ class AiChatView extends StatelessWidget {
     );
   }
 
-  Widget _buildDisclaimerLink() {
+  Widget _buildDisclaimerLink(AiChatController controller) {
     return GestureDetector(
-      onTap: () {},
+      onTap: controller.openFullDisclaimer,
       child: const Text(
         'Read full disclaimer',
         style: TextStyle(
