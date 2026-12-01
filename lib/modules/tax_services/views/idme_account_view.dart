@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../controllers/tax_services_controller.dart';
 import '../widgets/tax_services_widgets.dart';
 
@@ -12,13 +13,9 @@ class IdmeAccountView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<TaxServicesController>();
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-          ),
-          SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.homepageBg,
+      body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               child: Column(
@@ -68,10 +65,8 @@ class IdmeAccountView extends StatelessWidget {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: () => controller.triggerAction(
-                        'ID.me',
-                        'Opening Create ID.me Account...',
-                      ),
+                      onPressed: () =>
+                          controller.openExternalUrl(controller.irsInfo.idmeCreateUrl),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: AppColors.white,
@@ -94,10 +89,8 @@ class IdmeAccountView extends StatelessWidget {
                     width: double.infinity,
                     height: 50,
                     child: OutlinedButton(
-                      onPressed: () => controller.triggerAction(
-                        'ID.me',
-                        'Opening Sign In to ID.me...',
-                      ),
+                      onPressed: () =>
+                          controller.openExternalUrl(controller.irsInfo.idmeSignInUrl),
                       style: OutlinedButton.styleFrom(
                         backgroundColor: AppColors.white,
                         foregroundColor: AppColors.ink,
@@ -124,10 +117,8 @@ class IdmeAccountView extends StatelessWidget {
                   ),
                   const SizedBox(height: 24),
                   InkWell(
-                    onTap: () => controller.triggerAction(
-                      'ID.me',
-                      'Opening ID.me Help & Info...',
-                    ),
+                    onTap: () =>
+                        controller.openExternalUrl(controller.irsInfo.idmeHelpUrl),
                     child: const Padding(
                       padding: EdgeInsets.symmetric(vertical: 8),
                       child: Row(
@@ -154,8 +145,6 @@ class IdmeAccountView extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
     );
   }
 }

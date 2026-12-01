@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../controllers/tax_services_controller.dart';
 import '../models/tax_services_models.dart';
 import '../widgets/tax_services_widgets.dart';
@@ -13,28 +14,29 @@ class StateTaxAgencySelectView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<TaxServicesController>(
+      initState: (_) {
+        final c = Get.find<TaxServicesController>();
+        if (c.allStates.isEmpty && !c.isLoadingStates) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => c.fetchStates());
+        }
+      },
       builder: (controller) {
         final q = controller.stateSearchQuery.trim().toLowerCase();
         final featured = q.isEmpty
             ? controller.featuredStates
-            : controller.featuredStates
-                .where((s) => s.name.toLowerCase().contains(q))
-                .toList();
-        final others = q.isEmpty
-            ? controller.allStateNames
-            : controller.allStateNames
-                .where((s) => s.toLowerCase().contains(q))
-                .toList();
+            : controller.featuredStates.where((s) {
+                return s.name.toLowerCase().contains(q) || s.abbr.toLowerCase().contains(q) || s.agencyName.toLowerCase().contains(q);
+              }).toList();
+        final others = controller.filteredStates;
 
-        return Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-              ),
-              SafeArea(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.homepageBg,
+          body: SafeArea(
+                child: RefreshIndicator(
+                  onRefresh: controller.fetchStates,
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -91,35 +93,59 @@ class StateTaxAgencySelectView extends StatelessWidget {
                         style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: AppColors.grey),
                       ),
                       const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                        decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(18)),
-                        child: Column(
-                          children: [
-                            for (int i = 0; i < others.length; i++) ...[
-                              InkWell(
-                                onTap: () => controller.openStateDetails(controller.featuredStates.first),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  child: Row(
-                                    children: [
-                                      Expanded(child: Text(others[i], style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.ink))),
-                                      const Icon(Icons.chevron_right, size: 18, color: AppColors.grey),
-                                    ],
+                      if ((controller.isLoadingStates || controller.isLoading) && others.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 28),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      else if (others.isEmpty)
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(18)),
+                          child: Column(
+                            children: [
+                              Text(
+                                controller.allStates.isEmpty && controller.statesError.isNotEmpty
+                                    ? controller.statesError
+                                    : 'No states found',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(fontSize: 14, color: AppColors.grey),
+                              ),
+                              const SizedBox(height: 8),
+                              TextButton(onPressed: controller.fetchStates, child: const Text('Retry')),
+                            ],
+                          ),
+                        )
+                      else
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                          decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(18)),
+                          child: Column(
+                            children: [
+                              for (int i = 0; i < others.length; i++) ...[
+                                InkWell(
+                                  onTap: () => controller.openStateDetails(others[i]),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 14),
+                                    child: Row(
+                                      children: [
+                                        Expanded(child: Text(others[i].name, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.ink))),
+                                        const Icon(Icons.chevron_right, size: 18, color: AppColors.grey),
+                                      ],
+                                    ),
                                   ),
                                 ),
-                              ),
-                              if (i < others.length - 1) const Divider(height: 1, color: AppColors.border),
+                                if (i < others.length - 1) const Divider(height: 1, color: AppColors.border),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),
+                ),
               ),
-            ],
-          ),
         );
       },
     );
