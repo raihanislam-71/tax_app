@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../routes/app_routes.dart';
 
 class SendFaxView extends StatelessWidget {
@@ -17,13 +18,9 @@ class SendFaxView extends StatelessWidget {
       (Icons.send_outlined, 'Send Fax', 'Track status and get confirmation', () => Get.toNamed(AppRoutes.faxHistory)),
     ];
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-          ),
-          SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.homepageBg,
+      body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               child: Column(
@@ -99,8 +96,6 @@ class SendFaxView extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
     );
   }
 }

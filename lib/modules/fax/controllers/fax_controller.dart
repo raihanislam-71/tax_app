@@ -5,6 +5,8 @@ import '../../../core/network/api_client.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../routes/app_routes.dart';
 import '../../documents/controllers/documents_controller.dart';
+import '../../documents/models/document_item_model.dart';
+import '../../home/controllers/home_controller.dart';
 import '../models/fax_models.dart';
 
 class FaxController extends GetxController {
@@ -14,8 +16,11 @@ class FaxController extends GetxController {
   bool isSearchingHistory = false;
   bool isLoading = false;
   String historySearchQuery = '';
+  String docSearchQuery = '';
+  String selectedCategory = 'All';
 
   String? selectedDocumentId;
+  String? selectedDocumentTitle;
   String recipientName = 'IRS Tax Center';
   String faxNumber = '+18552151627';
   String additionalNote = '';
@@ -92,18 +97,53 @@ class FaxController extends GetxController {
     update();
   }
 
+  List<DocumentItemModel> get availableDocuments {
+    if (!Get.isRegistered<DocumentsController>()) return [];
+    final docsCtrl = Get.find<DocumentsController>();
+    var list = selectedDocTab == 1 ? docsCtrl.irsForms : docsCtrl.documents;
+    if (selectedCategory != 'All') {
+      final cat = selectedCategory.toLowerCase();
+      list = list.where((d) => d.category.toLowerCase() == cat).toList();
+    }
+    final q = docSearchQuery.trim().toLowerCase();
+    if (q.isNotEmpty) {
+      list = list.where((d) => d.title.toLowerCase().contains(q)).toList();
+    }
+    return list;
+  }
+
+  DocumentItemModel? get selectedDocument {
+    final list = availableDocuments;
+    if (selectedDocIndex >= 0 && selectedDocIndex < list.length) {
+      return list[selectedDocIndex];
+    }
+    return list.isNotEmpty ? list.first : null;
+  }
+
+  void setDocSearchQuery(String query) {
+    docSearchQuery = query;
+    selectedDocIndex = 0;
+    update();
+  }
+
+  void setDocCategory(String category) {
+    selectedCategory = category;
+    selectedDocIndex = 0;
+    update();
+  }
+
   void selectDocTab(int index) {
     selectedDocTab = index;
+    selectedDocIndex = 0;
     update();
   }
 
   void selectDoc(int index) {
     selectedDocIndex = index;
-    if (Get.isRegistered<DocumentsController>()) {
-      final docs = Get.find<DocumentsController>().documents;
-      if (index >= 0 && index < docs.length) {
-        selectedDocumentId = docs[index].id;
-      }
+    final list = availableDocuments;
+    if (index >= 0 && index < list.length) {
+      selectedDocumentId = list[index].id;
+      selectedDocumentTitle = list[index].title;
     }
     update();
   }
@@ -155,6 +195,9 @@ class FaxController extends GetxController {
       sendingProgress = 1.0;
       update();
       await fetchFaxes();
+      if (Get.isRegistered<HomeController>()) {
+        Get.find<HomeController>().refreshNotificationCount();
+      }
       Get.offNamed(AppRoutes.faxSent);
     } else {
       Get.offNamed(AppRoutes.faxFailed);
@@ -166,6 +209,10 @@ class FaxController extends GetxController {
   }
 
   Future<void> retryFax(String faxId) async {
+    if (faxId.isEmpty) {
+      await startSendingFax();
+      return;
+    }
     final res = await ApiClient.post(ApiEndpoints.faxRetry(faxId));
     if (res.success) {
       await fetchFaxes();

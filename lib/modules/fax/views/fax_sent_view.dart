@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/fax_controller.dart';
 
@@ -15,17 +16,13 @@ class FaxSentView extends StatelessWidget {
     final rows = [
       ('RECIPIENT', controller.recipientName),
       ('FAX NUMBER', controller.faxNumber),
-      ('DOCUMENT', 'Tax_Return_2024.pdf'),
+      ('DOCUMENT', controller.selectedDocumentTitle ?? 'Tax_Return_2024.pdf'),
       ('SENT ON', 'Apr 15, 2026 · 10:24 AM'),
     ];
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-          ),
-          SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.homepageBg,
+      body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               child: Column(
@@ -105,8 +102,6 @@ class FaxSentView extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
     );
   }
 }

@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/utils/app_snackbar.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../controllers/fax_history_controller.dart';
 import '../widgets/fax_filter_chips.dart';
 import '../widgets/fax_history_card.dart';
@@ -17,16 +19,9 @@ class FaxHistoryView extends StatelessWidget {
       init: Get.isRegistered<FaxHistoryController>()
           ? Get.find<FaxHistoryController>()
           : FaxHistoryController(),
-      builder: (controller) => Scaffold(
-        body: Stack(
-          children: [
-            Image.asset(
-              AppAssets.legalPageBg,
-              fit: BoxFit.cover,
-              width: double.infinity,
-              height: double.infinity,
-            ),
-            SafeArea(
+      builder: (controller) => AppBackgroundScaffold(
+        backgroundAsset: AppAssets.legalPageBg,
+        body: SafeArea(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
                 child: Column(
@@ -64,14 +59,10 @@ class FaxHistoryView extends StatelessWidget {
                                 return FaxHistoryCard(
                                   item: item,
                                   onTap: () {
-                                    Get.snackbar(
-                                      item.fileName,
-                                      '${item.statusLabel} to ${item.recipient}',
-                                      snackPosition: SnackPosition.BOTTOM,
-                                      margin: const EdgeInsets.all(16),
-                                      backgroundColor: AppColors.ink,
-                                      colorText: AppColors.white,
-                                      duration: const Duration(seconds: 2),
+                                    AppSnackbar.showInfo(
+                                      title: item.fileName,
+                                      message:
+                                          '${item.statusLabel} to ${item.recipient}',
                                     );
                                   },
                                 );
@@ -82,8 +73,6 @@ class FaxHistoryView extends StatelessWidget {
                 ),
               ),
             ),
-          ],
-        ),
       ),
     );
   }

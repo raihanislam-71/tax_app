@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/fax_controller.dart';
 import '../models/fax_models.dart';
@@ -15,13 +16,9 @@ class FaxHistoryView extends StatelessWidget {
     return GetBuilder<FaxController>(
       builder: (controller) {
         final items = controller.filteredHistory;
-        return Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-              ),
-              SafeArea(
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.homepageBg,
+          body: SafeArea(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -48,8 +45,6 @@ class FaxHistoryView extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
-          ),
         );
       },
     );

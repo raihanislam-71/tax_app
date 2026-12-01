@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/fax_controller.dart';
 import '../models/fax_models.dart';
@@ -15,15 +16,22 @@ class FaxFailedView extends StatelessWidget {
     final controller = Get.find<FaxController>();
     final item = Get.arguments is FaxHistoryItem
         ? Get.arguments as FaxHistoryItem
-        : controller.historyItems.first;
+        : (controller.historyItems.isNotEmpty
+            ? controller.historyItems.first
+            : FaxHistoryItem(
+                id: '',
+                title: controller.selectedDocumentTitle ?? 'Tax Document.pdf',
+                recipient: controller.recipientName,
+                timeAgo: 'Just now',
+                status: FaxStatus.failed,
+                faxNumber: controller.faxNumber,
+                pages: 1,
+                confirmationId: 'N/A',
+              ));
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-          ),
-          SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.homepageBg,
+      body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 56, 20, 28),
               child: Column(
@@ -78,7 +86,7 @@ class FaxFailedView extends StatelessWidget {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton.icon(
-                      onPressed: controller.startSendingFax,
+                      onPressed: () => controller.retryFax(item.id),
                       icon: const Icon(Icons.refresh, size: 18),
                       label: const Text('Retry Fax', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
                       style: ElevatedButton.styleFrom(
@@ -94,7 +102,11 @@ class FaxFailedView extends StatelessWidget {
                     width: double.infinity,
                     height: 50,
                     child: OutlinedButton.icon(
-                      onPressed: () => Get.toNamed(AppRoutes.addFaxDetails),
+                      onPressed: () {
+                        controller.recipientName = item.recipient;
+                        controller.faxNumber = item.faxNumber;
+                        Get.toNamed(AppRoutes.addFaxDetails);
+                      },
                       icon: const Icon(Icons.edit_outlined, size: 17),
                       label: const Text('Edit Details', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
                       style: OutlinedButton.styleFrom(
@@ -109,8 +121,6 @@ class FaxFailedView extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
     );
   }
 

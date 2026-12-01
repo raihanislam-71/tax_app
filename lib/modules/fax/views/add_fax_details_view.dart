@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../controllers/fax_controller.dart';
 
 class AddFaxDetailsView extends StatefulWidget {
@@ -22,6 +23,15 @@ class _AddFaxDetailsViewState extends State<AddFaxDetailsView> {
   void initState() {
     super.initState();
     _controller = Get.find<FaxController>();
+    if (_controller.recipientName.isNotEmpty) {
+      _nameController.text = _controller.recipientName;
+    }
+    if (_controller.faxNumber.isNotEmpty) {
+      _numberController.text = _controller.faxNumber;
+    }
+    if (_controller.additionalNote.isNotEmpty) {
+      _noteController.text = _controller.additionalNote;
+    }
   }
 
   @override
@@ -34,13 +44,9 @@ class _AddFaxDetailsViewState extends State<AddFaxDetailsView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-          ),
-          SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.homepageBg,
+      body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               child: Column(
@@ -122,8 +128,6 @@ class _AddFaxDetailsViewState extends State<AddFaxDetailsView> {
                 ],
               ),
             ),
-          ),
-        ],
       ),
     );
   }
