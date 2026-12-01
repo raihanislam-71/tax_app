@@ -56,7 +56,7 @@ class ArticleDetailsView extends StatelessWidget {
                         children: [
                           _heroIcon(Icons.bookmark_border, () => controller.toggleBookmark(article)),
                           const SizedBox(width: 10),
-                          _heroIcon(Icons.share_outlined, () => AppSnackbar.showSuccess(title: 'Share', message: 'Sharing article link...')),
+                          _heroIcon(Icons.share_outlined, () => AppSnackbar.showInfo(title: 'Share', message: 'Sharing article link...')),
                         ],
                       ),
                     ],
@@ -109,7 +109,7 @@ class ArticleDetailsView extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   GestureDetector(
-                    onTap: () => AppSnackbar.showSuccess(title: 'Article', message: 'Full article loaded.'),
+                    onTap: () => AppSnackbar.showInfo(title: 'Article', message: 'Full article loaded.'),
                     child: const Text(
                       'Read More',
                       style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink),
