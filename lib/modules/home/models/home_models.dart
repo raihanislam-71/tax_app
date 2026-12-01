@@ -1,3 +1,68 @@
+class PlanBannerModel {
+  const PlanBannerModel({
+    this.title = 'Free Trial Active',
+    this.subtitle = 'Enjoy Premium features',
+    this.timeRemaining = 'Free Plan',
+    this.buttonLabel = 'Upgrade Plan',
+    this.isPremium = false,
+    this.isExpired = false,
+  });
+
+  final String title;
+  final String subtitle;
+  final String timeRemaining;
+  final String buttonLabel;
+  final bool isPremium;
+  final bool isExpired;
+
+  factory PlanBannerModel.fromJson(
+    Map<String, dynamic> banner, {
+    Map<String, dynamic>? subscription,
+  }) {
+    final subStatus = subscription?['status']?.toString().toLowerCase() ?? '';
+    final subTier = (subscription?['tier'] ?? subscription?['planKey'] ?? '').toString().toLowerCase();
+    final bannerTier = (banner['tier'] ?? 'free').toString().toLowerCase();
+    final status = (subStatus.isNotEmpty ? subStatus : (banner['status'] ?? '').toString().toLowerCase());
+
+    final tier = subTier.isNotEmpty ? subTier : bannerTier;
+    final isCancelled = status == 'cancelled' || status == 'canceled' || status == 'inactive';
+    final isPremium = !isCancelled && (tier == 'premium' || tier == 'monthly' || tier == 'annual');
+    final isExpired = status == 'expired' || status == 'trial_expired';
+
+    if (!isPremium && banner['title']?.toString().toLowerCase().contains('premium') == true) {
+      return PlanBannerModel(isPremium: false, isExpired: isExpired);
+    }
+
+    final title = banner['title']?.toString().trim();
+    final subtitle = banner['subtitle']?.toString().trim();
+    final remaining = (banner['timeRemaining'] ??
+            banner['remaining'] ??
+            banner['expiresIn'] ??
+            banner['badge'] ??
+            subscription?['remainingText'])
+        ?.toString()
+        .trim();
+    final cta = (banner['ctaLabel'] ?? banner['buttonText'])?.toString().trim();
+
+    return PlanBannerModel(
+      title: (title != null && title.isNotEmpty)
+          ? title
+          : (isPremium ? 'Premium Plan Active' : 'Free Trial Active'),
+      subtitle: (subtitle != null && subtitle.isNotEmpty)
+          ? subtitle
+          : 'Enjoy Premium features',
+      timeRemaining: (remaining != null && remaining.isNotEmpty)
+          ? remaining
+          : (isPremium ? 'Active Subscription' : 'Free Plan'),
+      buttonLabel: (cta != null && cta.isNotEmpty)
+          ? cta
+          : (isPremium ? 'Manage Plan' : 'Upgrade Plan'),
+      isPremium: isPremium,
+      isExpired: isExpired,
+    );
+  }
+}
+
 class RecentActivityModel {
   const RecentActivityModel({
     this.id = '',

@@ -16,38 +16,44 @@ class HomeTabBody extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            HomeHeader(
-              userName: controller.userName,
-              notificationCount: controller.notificationCount,
-            ),
-            const SizedBox(height: 18),
-            TrialBannerCard(
-              timeRemaining: controller.trialRemaining,
-            ),
-            const SizedBox(height: 24),
-            AskQuestionSection(
-              textController: controller.questionController,
-              suggestions: controller.suggestionChips,
-              onSuggestionTap: controller.selectSuggestion,
-              onSubmit: controller.submitQuestion,
-            ),
-            const SizedBox(height: 24),
-            RecentActivitiesSection(
-              activities: controller.recentActivities,
-            ),
-            const SizedBox(height: 24),
-            TaxResourcesSection(
-              categories: controller.resourceCategories,
-              selectedCategoryIndex: controller.selectedCategoryIndex,
-              onSelectCategory: controller.selectCategory,
-              resources: controller.filteredResources,
-            ),
-          ],
+      child: RefreshIndicator(
+        onRefresh: controller.fetchHome,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              HomeHeader(
+                userName: controller.userName,
+                notificationCount: controller.notificationCount,
+                onProfileTap: () => controller.changeNavIndex(3),
+              ),
+              const SizedBox(height: 18),
+              TrialBannerCard(
+                banner: controller.planBanner,
+              ),
+              const SizedBox(height: 24),
+              AskQuestionSection(
+                questionText: controller.questionText,
+                onQuestionChanged: controller.updateQuestionText,
+                suggestions: controller.suggestionChips,
+                onSuggestionTap: controller.selectSuggestion,
+                onSubmit: controller.submitQuestion,
+              ),
+              const SizedBox(height: 24),
+              RecentActivitiesSection(
+                activities: controller.recentActivities,
+              ),
+              const SizedBox(height: 24),
+              TaxResourcesSection(
+                categories: controller.resourceCategories,
+                selectedCategoryIndex: controller.selectedCategoryIndex,
+                onSelectCategory: controller.selectCategory,
+                resources: controller.filteredResources,
+              ),
+            ],
+          ),
         ),
       ),
     );

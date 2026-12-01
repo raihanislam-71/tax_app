@@ -10,45 +10,58 @@ class HomeHeader extends StatelessWidget {
     super.key,
     required this.userName,
     required this.notificationCount,
+    this.onProfileTap,
   });
 
   final String userName;
   final int notificationCount;
+  final VoidCallback? onProfileTap;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const CircleAvatar(
-          radius: 22,
-          backgroundImage: AssetImage(AppAssets.avatar),
-          backgroundColor: AppColors.paleCyan,
-        ),
-        const SizedBox(width: 12),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Welcome back 🙌',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: AppColors.grey,
-                  fontWeight: FontWeight.w500,
+          child: InkWell(
+            onTap: onProfileTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  radius: 22,
+                  backgroundImage: AssetImage(AppAssets.avatar),
+                  backgroundColor: AppColors.paleCyan,
                 ),
-              ),
-              Text(
-                'Hey, $userName',
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 18,
-                  color: AppColors.ink,
-                  fontWeight: FontWeight.w800,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Welcome back 🙌',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.grey,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      Text(
+                        'Hey, $userName',
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          color: AppColors.ink,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
+        const SizedBox(width: 8),
         InkWell(
           onTap: () => Get.toNamed(AppRoutes.notifications),
           borderRadius: BorderRadius.circular(999),
@@ -68,10 +81,29 @@ class HomeHeader extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.notifications_none_rounded,
-                  size: 18,
-                  color: AppColors.ink,
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    const Icon(
+                      Icons.notifications_none_rounded,
+                      size: 18,
+                      color: AppColors.ink,
+                    ),
+                    if (notificationCount > 0)
+                      Positioned(
+                        right: -2,
+                        top: -2,
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: AppColors.error,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: AppColors.white, width: 1.2),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
                 const SizedBox(width: 6),
                 Text(
