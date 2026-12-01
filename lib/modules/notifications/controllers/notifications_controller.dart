@@ -2,6 +2,8 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/api_endpoints.dart';
 import '../../../core/network/api_client.dart';
+import '../../home/controllers/home_controller.dart';
+import '../../profile/controllers/profile_controller.dart';
 import '../models/notification_model.dart';
 
 class NotificationsController extends GetxController {
@@ -43,15 +45,32 @@ class NotificationsController extends GetxController {
           .whereType<Map<String, dynamic>>()
           .map(NotificationModel.fromJson)
           .toList();
+      if (selectedFilterIndex == 0) {
+        _syncUnreadCount(notifications.where((e) => e.isUnread).length);
+      }
     }
     update();
   }
 
+  void _syncUnreadCount(int count) {
+    if (Get.isRegistered<HomeController>()) {
+      final home = Get.find<HomeController>();
+      home.notificationCount = count;
+      home.update();
+    }
+    if (Get.isRegistered<ProfileController>()) {
+      final profile = Get.find<ProfileController>();
+      profile.unreadNotifications = count;
+      profile.update();
+    }
+  }
+
   List<NotificationModel> get filteredNotifications {
+    final targetCat = filters[selectedFilterIndex].toLowerCase();
     var list = selectedFilterIndex == 0
         ? notifications
         : notifications
-            .where((item) => item.category == filters[selectedFilterIndex])
+            .where((item) => item.category.toLowerCase() == targetCat)
             .toList();
 
     final query = searchQuery.trim().toLowerCase();
@@ -70,6 +89,13 @@ class NotificationsController extends GetxController {
     update();
   }
 
+  void closeSearch() {
+    if (!isSearchVisible) return;
+    isSearchVisible = false;
+    searchQuery = '';
+    update();
+  }
+
   void updateSearchQuery(String value) {
     searchQuery = value;
     update();
@@ -79,6 +105,7 @@ class NotificationsController extends GetxController {
     notifications = notifications
         .map((item) => item.isUnread ? item.copyWith(isUnread: false) : item)
         .toList();
+    _syncUnreadCount(0);
     update();
     await ApiClient.post(ApiEndpoints.notificationsReadAll);
   }
@@ -95,6 +122,14 @@ class NotificationsController extends GetxController {
     final updated = List<NotificationModel>.from(notifications);
     updated[index] = updated[index].copyWith(isUnread: false);
     notifications = updated;
+    if (selectedFilterIndex == 0) {
+      _syncUnreadCount(notifications.where((e) => e.isUnread).length);
+    } else if (Get.isRegistered<HomeController>()) {
+      final home = Get.find<HomeController>();
+      if (home.notificationCount > 0) {
+        _syncUnreadCount(home.notificationCount - 1);
+      }
+    }
     update();
 
     if (target.id.isNotEmpty) {
