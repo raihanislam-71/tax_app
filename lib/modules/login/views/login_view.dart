@@ -5,6 +5,8 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/app_validators.dart';
+import '../../../core/utils/password_text_editing_controller.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../controllers/login_controller.dart';
@@ -20,7 +22,7 @@ class LoginView extends StatefulWidget {
 class _LoginViewState extends State<LoginView> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
+  final _passwordController = PasswordTextEditingController();
   late final LoginController _loginController;
 
   @override
@@ -52,16 +54,9 @@ class _LoginViewState extends State<LoginView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SizedBox.expand(
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(AppAssets.loginBackground),
-              fit: BoxFit.cover,
-            ),
-          ),
-          child: SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.loginBackground,
+      body: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
@@ -82,7 +77,7 @@ class _LoginViewState extends State<LoginView> {
                               const SizedBox(height: 24),
                               LoginInputField(
                                 label: 'Email Address',
-                                hint: 'Enter Your Email',
+                                hint: 'Enter your email',
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,
                                 validator: (v) => AppValidators.validateEmail(v ?? ''),
@@ -90,7 +85,7 @@ class _LoginViewState extends State<LoginView> {
                               const SizedBox(height: 16),
                               LoginInputField(
                                 label: 'Password',
-                                hint: 'Enter Your Password',
+                                hint: 'Enter your password',
                                 controller: _passwordController,
                                 obscureText: !loginController.isPasswordVisible,
                                 onVisibilityPressed: loginController.togglePasswordVisibility,
@@ -117,7 +112,12 @@ class _LoginViewState extends State<LoginView> {
                                 ),
                               ),
                               const SizedBox(height: 18),
-                              PrimaryButton(label: 'Log In', height: 52, onPressed: _submitLogin),
+                              PrimaryButton(
+                                label: 'Log In',
+                                height: 56,
+                                isLoading: loginController.isLoading,
+                                onPressed: _submitLogin,
+                              ),
                               const SizedBox(height: 16),
                               _registerPrompt(loginController),
                               const SizedBox(height: 20),
@@ -130,8 +130,6 @@ class _LoginViewState extends State<LoginView> {
                 );
               },
             ),
-          ),
-        ),
       ),
     );
   }

@@ -7,6 +7,8 @@ import '../../../core/network/token_storage.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/app_validators.dart';
 import '../../../routes/app_routes.dart';
+import '../../home/controllers/home_controller.dart';
+import '../../profile/controllers/profile_controller.dart';
 
 class LoginController extends GetxController {
   bool isPasswordVisible = false;
@@ -57,6 +59,12 @@ class LoginController extends GetxController {
         accessToken: authData.accessToken,
         refreshToken: authData.refreshToken,
       );
+      if (Get.isRegistered<HomeController>()) {
+        Get.find<HomeController>().fetchHome();
+      }
+      if (Get.isRegistered<ProfileController>()) {
+        Get.find<ProfileController>().fetchProfile();
+      }
       AppSnackbar.showSuccess(
         title: 'Login',
         message: 'Login successful.',
