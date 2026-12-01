@@ -21,6 +21,7 @@ class ChatMessageModel {
     required this.isUser,
     this.time = 'Now',
     this.status = 'completed',
+    this.feedback,
     this.bracketSummary,
   });
 
@@ -29,7 +30,20 @@ class ChatMessageModel {
   final bool isUser;
   final String time;
   final String status;
+  final String? feedback;
   final TaxBracketSummary? bracketSummary;
+
+  ChatMessageModel copyWith({String? text, String? feedback, bool clearFeedback = false}) {
+    return ChatMessageModel(
+      id: id,
+      text: text ?? this.text,
+      isUser: isUser,
+      time: time,
+      status: status,
+      feedback: clearFeedback ? null : (feedback ?? this.feedback),
+      bracketSummary: bracketSummary,
+    );
+  }
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) {
     final role = (json['role'] as String? ?? 'assistant').toLowerCase();

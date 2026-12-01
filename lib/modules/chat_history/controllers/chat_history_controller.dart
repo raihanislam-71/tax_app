@@ -93,7 +93,7 @@ class ChatHistoryController extends GetxController {
           if (res.success) {
             items = items.where((e) => e.id != item.id).toList();
             update();
-            AppSnackbar.showSuccess(
+            AppSnackbar.showDelete(
               title: 'Chat History',
               message: '"${item.title}" deleted.',
             );
@@ -123,7 +123,7 @@ class ChatHistoryController extends GetxController {
           );
           if (res.success) {
             await fetchChats();
-            AppSnackbar.showSuccess(
+            AppSnackbar.showDelete(
               title: 'Chat History',
               message: 'Older chats deleted.',
             );

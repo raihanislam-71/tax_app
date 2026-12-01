@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../controllers/chat_history_controller.dart';
 import '../widgets/chat_history_card.dart';
 
@@ -14,40 +15,34 @@ class ChatHistoryView extends StatelessWidget {
     return GetBuilder<ChatHistoryController>(
       builder: (controller) {
         final items = controller.filteredItems;
-        return Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-              ),
-              SafeArea(
-                child: Column(
-                  children: [
-                    _buildHeader(),
-                    _buildSearchBar(controller),
-                    _buildFilterChips(controller),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                        itemCount: items.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (_, index) {
-                          final item = items[index];
-                          return ChatHistoryCard(
-                            item: item,
-                            onTap: () => controller.openConversation(item),
-                            onDeleteSwipe: () =>
-                                controller.confirmDeleteItem(item),
-                          );
-                        },
-                      ),
-                    ),
-                    _buildDeleteOlderButton(controller),
-                  ],
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.homepageBg,
+          body: SafeArea(
+            child: Column(
+              children: [
+                _buildHeader(),
+                _buildSearchBar(controller),
+                _buildFilterChips(controller),
+                const SizedBox(height: 12),
+                Expanded(
+                  child: ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                    itemCount: items.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, index) {
+                      final item = items[index];
+                      return ChatHistoryCard(
+                        item: item,
+                        onTap: () => controller.openConversation(item),
+                        onDeleteSwipe: () =>
+                            controller.confirmDeleteItem(item),
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+                _buildDeleteOlderButton(controller),
+              ],
+            ),
           ),
         );
       },

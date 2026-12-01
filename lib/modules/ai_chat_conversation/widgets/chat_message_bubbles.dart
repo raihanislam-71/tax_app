@@ -51,9 +51,22 @@ class UserChatBubble extends StatelessWidget {
 }
 
 class AiChatBubble extends StatelessWidget {
-  const AiChatBubble({super.key, required this.message});
+  const AiChatBubble({
+    super.key,
+    required this.message,
+    this.isSpeaking = false,
+    this.onCopy,
+    this.onThumbUp,
+    this.onThumbDown,
+    this.onSpeak,
+  });
 
   final ChatMessageModel message;
+  final bool isSpeaking;
+  final VoidCallback? onCopy;
+  final VoidCallback? onThumbUp;
+  final VoidCallback? onThumbDown;
+  final VoidCallback? onSpeak;
 
   @override
   Widget build(BuildContext context) {
@@ -102,15 +115,27 @@ class AiChatBubble extends StatelessWidget {
                   _TaxBracketCard(summary: message.bracketSummary!),
                 ],
                 const SizedBox(height: 12),
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.copy_outlined, size: 17, color: AppColors.grey),
-                    SizedBox(width: 14),
-                    Icon(Icons.thumb_up_outlined, size: 17, color: AppColors.grey),
-                    SizedBox(width: 14),
-                    Icon(Icons.thumb_down_outlined, size: 17, color: AppColors.grey),
-                    SizedBox(width: 14),
-                    Icon(Icons.volume_up_outlined, size: 17, color: AppColors.grey),
+                    _actionIcon(Icons.copy_outlined, onCopy),
+                    const SizedBox(width: 14),
+                    _actionIcon(
+                      message.feedback == 'up' ? Icons.thumb_up : Icons.thumb_up_outlined,
+                      onThumbUp,
+                      color: message.feedback == 'up' ? AppColors.cyan : AppColors.grey,
+                    ),
+                    const SizedBox(width: 14),
+                    _actionIcon(
+                      message.feedback == 'down' ? Icons.thumb_down : Icons.thumb_down_outlined,
+                      onThumbDown,
+                      color: message.feedback == 'down' ? AppColors.error : AppColors.grey,
+                    ),
+                    const SizedBox(width: 14),
+                    _actionIcon(
+                      isSpeaking ? Icons.stop_circle_outlined : Icons.volume_up_outlined,
+                      onSpeak,
+                      color: isSpeaking ? AppColors.cyan : AppColors.grey,
+                    ),
                   ],
                 ),
               ],
@@ -118,6 +143,17 @@ class AiChatBubble extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _actionIcon(IconData icon, VoidCallback? onTap, {Color color = AppColors.grey}) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.all(2),
+        child: Icon(icon, size: 17, color: color),
+      ),
     );
   }
 }
