@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../controllers/articles_controller.dart';
 import '../widgets/article_list_card.dart';
 
@@ -16,13 +17,9 @@ class ArticlesView extends StatelessWidget {
     return GetBuilder<ArticlesController>(
       builder: (controller) {
         final items = controller.filtered(savedOnly: savedOnly);
-        return Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-              ),
-              SafeArea(
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.homepageBg,
+          body: SafeArea(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -127,8 +124,6 @@ class ArticlesView extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
-          ),
         );
       },
     );

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../controllers/ai_chat_conversation_controller.dart';
 import '../models/chat_message_model.dart';
@@ -16,32 +17,27 @@ class AiChatConversationView extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetBuilder<AiChatConversationController>(
       builder: (controller) {
-        return Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-              ),
-              SafeArea(
-                child: Column(
-                  children: [
-                    _buildHeader(controller),
-                    Expanded(
-                      child: controller.messages.isEmpty
-                          ? _buildEmptyState(controller)
-                          : _buildMessageList(controller.messages),
-                    ),
-                    if (controller.messages.isEmpty)
-                      _buildSuggestionChips(controller),
-                    ChatInputCard(
-                      controller: controller.messageController,
-                      onSend: controller.sendMessage,
-                      onCreditsTap: controller.showOutOfCreditsDialog,
-                    ),
-                  ],
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.homepageBg,
+          body: SafeArea(
+            child: Column(
+              children: [
+                _buildHeader(controller),
+                Expanded(
+                  child: controller.messages.isEmpty
+                      ? _buildEmptyState(controller)
+                      : _buildMessageList(controller),
                 ),
-              ),
-            ],
+                if (controller.messages.isEmpty)
+                  _buildSuggestionChips(controller),
+                ChatInputCard(
+                  controller: controller.messageController,
+                  creditsLabel: controller.creditsLabel,
+                  onSend: controller.sendMessage,
+                  onCreditsTap: controller.showOutOfCreditsDialog,
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -128,16 +124,47 @@ class AiChatConversationView extends StatelessWidget {
     );
   }
 
-  Widget _buildMessageList(List<ChatMessageModel> messages) {
+  Widget _buildMessageList(AiChatConversationController controller) {
+    final messages = controller.messages;
+    final total = messages.length + (controller.isSending ? 1 : 0);
     return ListView.separated(
+      controller: controller.scrollController,
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-      itemCount: messages.length,
+      itemCount: total,
       separatorBuilder: (_, _) => const SizedBox(height: 14),
       itemBuilder: (_, index) {
+        if (controller.isSending && index == messages.length) {
+          return const AiChatBubble(
+            message: ChatMessageModel(text: 'Thinking...', isUser: false),
+          );
+        }
         final msg = messages[index];
-        return msg.isUser
-            ? UserChatBubble(message: msg)
-            : AiChatBubble(message: msg);
+        if (msg.isUser) return UserChatBubble(message: msg);
+        if (msg.status == 'error') {
+          return Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Row(
+              children: [
+                const Icon(Icons.error_outline, size: 14, color: AppColors.grey),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    msg.text,
+                    style: const TextStyle(fontSize: 12, color: AppColors.grey),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        return AiChatBubble(
+          message: msg,
+          isSpeaking: controller.speakingIndex == index,
+          onCopy: () => controller.copyMessage(msg.text),
+          onThumbUp: () => controller.reactToMessage(index, 'up'),
+          onThumbDown: () => controller.reactToMessage(index, 'down'),
+          onSpeak: () => controller.toggleSpeakMessage(index, msg.text),
+        );
       },
     );
   }

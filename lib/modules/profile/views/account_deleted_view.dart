@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../routes/app_routes.dart';
 
 class AccountDeletedView extends StatelessWidget {
@@ -10,13 +11,9 @@ class AccountDeletedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-          ),
-          SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.homepageBg,
+      body: SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Column(
@@ -81,8 +78,6 @@ class AccountDeletedView extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
     );
   }
 }

@@ -14,6 +14,7 @@ class AppSnackbar {
       title: title,
       message: message,
       backgroundColor: AppColors.success,
+      icon: Icons.check_circle_outline,
     );
   }
 
@@ -25,6 +26,43 @@ class AppSnackbar {
       title: title,
       message: message,
       backgroundColor: AppColors.error,
+      icon: Icons.error_outline,
+    );
+  }
+
+  static void showDelete({
+    required String title,
+    required String message,
+  }) {
+    _show(
+      title: title,
+      message: message,
+      backgroundColor: AppColors.error,
+      icon: Icons.delete_outline,
+    );
+  }
+
+  static void showInfo({
+    required String title,
+    required String message,
+  }) {
+    _show(
+      title: title,
+      message: message,
+      backgroundColor: AppColors.cyan,
+      icon: Icons.info_outline,
+    );
+  }
+
+  static void showWarning({
+    required String title,
+    required String message,
+  }) {
+    _show(
+      title: title,
+      message: message,
+      backgroundColor: AppColors.gold,
+      icon: Icons.warning_amber_rounded,
     );
   }
 
@@ -32,6 +70,7 @@ class AppSnackbar {
     required String title,
     required String message,
     required Color backgroundColor,
+    required IconData icon,
   }) {
     if (Get.isSnackbarOpen) {
       Get.closeCurrentSnackbar();
@@ -42,8 +81,9 @@ class AppSnackbar {
       snackPosition: SnackPosition.BOTTOM,
       backgroundColor: backgroundColor,
       colorText: AppColors.white,
+      icon: Icon(icon, color: AppColors.white, size: 22),
       margin: const EdgeInsets.all(16),
-      borderRadius: 12,
+      borderRadius: 14,
       duration: const Duration(seconds: 3),
     );
   }

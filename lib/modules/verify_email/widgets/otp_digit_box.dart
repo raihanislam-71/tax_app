@@ -57,6 +57,12 @@ class OtpDigitBox extends StatelessWidget {
             ),
             decoration: const InputDecoration(
               counterText: '',
+              hintText: '•',
+              hintStyle: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: AppColors.lightGrey,
+              ),
               isDense: true,
               border: InputBorder.none,
               enabledBorder: InputBorder.none,

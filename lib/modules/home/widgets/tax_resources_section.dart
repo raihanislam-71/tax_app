@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../routes/app_routes.dart';
+import '../../articles/models/article_model.dart';
 import '../models/home_models.dart';
 
 class TaxResourcesSection extends StatelessWidget {
@@ -65,10 +66,25 @@ class TaxResourcesSection extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 14),
-        for (int i = 0; i < resources.length; i++) ...[
-          _ResourceCard(item: resources[i]),
-          if (i < resources.length - 1) const SizedBox(height: 12),
-        ],
+        if (resources.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: const Text(
+              'No tax resources available right now.',
+              style: TextStyle(fontSize: 12.5, color: AppColors.grey),
+            ),
+          )
+        else
+          for (int i = 0; i < resources.length; i++) ...[
+            _ResourceCard(item: resources[i]),
+            if (i < resources.length - 1) const SizedBox(height: 12),
+          ],
       ],
     );
   }
@@ -120,7 +136,18 @@ class _ResourceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => Get.toNamed(AppRoutes.articles),
+      onTap: () => Get.toNamed(
+        AppRoutes.articleDetails,
+        arguments: ArticleModel(
+          id: item.id,
+          category: item.category,
+          title: item.title,
+          tag: item.tag,
+          readTime: item.readTime,
+          imageAsset: item.imageAsset,
+          locked: item.locked,
+        ),
+      ),
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.all(12),

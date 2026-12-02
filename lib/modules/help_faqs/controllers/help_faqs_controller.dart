@@ -1,59 +1,70 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../core/constants/api_endpoints.dart';
+import '../../../core/network/api_client.dart';
 import '../../../routes/app_routes.dart';
 import '../models/faq_item_model.dart';
 
 class HelpFaqsController extends GetxController {
-  final List<String> categories = const ['All', 'Subscription', 'IRS', 'Fax'];
-
+  List<String> categories = ['All'];
   String selectedCategory = 'All';
   String searchQuery = '';
+  bool isLoading = false;
   final TextEditingController searchTextController = TextEditingController();
+  final Set<int> expandedItemIds = {};
 
-  final Set<int> expandedItemIds = {2};
+  List<FaqItemModel> allFaqs = [];
 
-  final List<FaqItemModel> allFaqs = const [
-    FaqItemModel(
-      id: 1,
-      question: 'Is TaxRelief gpt. a replacement for a tax professional?',
-      answer:
-          'No. TaxRelief gpt. helps you prepare, discover deductions, and organize filings, but does not provide formal legal representation or CPA signed filings.',
-      category: 'IRS',
-    ),
-    FaqItemModel(
-      id: 2,
-      question: 'How long is the free trial?',
-      answer:
-          'New accounts get one 24-hour free trial with premium features. After it ends you can subscribe monthly or yearly.',
-      category: 'Subscription',
-    ),
-    FaqItemModel(
-      id: 3,
-      question: 'How do I cancel my subscription?',
-      answer:
-          'You can cancel anytime from your Profile under Subscription > Manage Plan, or directly in your Google Play Store / Apple ID subscriptions.',
-      category: 'Subscription',
-    ),
-    FaqItemModel(
-      id: 4,
-      question: 'Can I pay the IRS inside the app?',
-      answer:
-          'We provide verified direct payment links and step-by-step guidance for IRS Direct Pay and EFTPS, ensuring safe transactions directly to the government.',
-      category: 'IRS',
-    ),
-    FaqItemModel(
-      id: 5,
-      question: 'How do I know my fax was delivered?',
-      answer:
-          'Once submitted, you can track transmission in real-time under Fax History. A certified transmission receipt with timestamp is generated upon delivery.',
-      category: 'Fax',
-    ),
-  ];
+  @override
+  void onInit() {
+    super.onInit();
+    fetchFaqs();
+  }
+
+  Future<void> fetchFaqs() async {
+    isLoading = true;
+    update();
+
+    final results = await Future.wait([
+      ApiClient.get(ApiEndpoints.faqCategories),
+      ApiClient.get(ApiEndpoints.faqs),
+    ]);
+
+    if (results[0].success && results[0].data is List) {
+      final cats = (results[0].data as List)
+          .whereType<Map<String, dynamic>>()
+          .map((e) => e['name'] as String? ?? '')
+          .where((s) => s.isNotEmpty)
+          .toList();
+      categories = ['All', ...cats];
+    }
+
+    if (results[1].success && results[1].data is List) {
+      final list = (results[1].data as List).whereType<Map<String, dynamic>>().toList();
+      allFaqs = list.asMap().entries.map((e) {
+        final json = e.value;
+        final cat = json['category'];
+        final catName = cat is Map<String, dynamic>
+            ? (cat['name'] as String? ?? 'General')
+            : (cat?.toString() ?? 'General');
+        return FaqItemModel(
+          id: e.key + 1,
+          question: json['question'] as String? ?? '',
+          answer: json['answer'] as String? ?? '',
+          category: catName,
+        );
+      }).toList();
+    }
+
+    isLoading = false;
+    update();
+  }
 
   List<FaqItemModel> get filteredFaqs {
     return allFaqs.where((faq) {
-      final matchesCategory = selectedCategory == 'All' || faq.category == selectedCategory;
+      final matchesCategory =
+          selectedCategory == 'All' || faq.category == selectedCategory;
       final query = searchQuery.trim().toLowerCase();
       final matchesSearch = query.isEmpty ||
           faq.question.toLowerCase().contains(query) ||
@@ -90,9 +101,7 @@ class HelpFaqsController extends GetxController {
 
   bool isExpanded(int id) => expandedItemIds.contains(id);
 
-  void contactSupport() {
-    Get.toNamed(AppRoutes.contactSupport);
-  }
+  void contactSupport() => Get.toNamed(AppRoutes.contactSupport);
 
   @override
   void onClose() {

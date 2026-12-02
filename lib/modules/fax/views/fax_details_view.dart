@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/app_snackbar.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/fax_controller.dart';
 import '../models/fax_models.dart';
@@ -16,15 +18,22 @@ class FaxDetailsView extends StatelessWidget {
     final controller = Get.find<FaxController>();
     final item = Get.arguments is FaxHistoryItem
         ? Get.arguments as FaxHistoryItem
-        : controller.historyItems[2];
+        : (controller.historyItems.isNotEmpty
+            ? controller.historyItems.first
+            : FaxHistoryItem(
+                id: '',
+                title: controller.selectedDocumentTitle ?? 'Tax Document.pdf',
+                recipient: controller.recipientName,
+                timeAgo: 'Just now',
+                status: FaxStatus.delivered,
+                faxNumber: controller.faxNumber,
+                pages: 1,
+                confirmationId: 'N/A',
+              ));
 
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-          ),
-          SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.homepageBg,
+      body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               child: Column(
@@ -83,7 +92,7 @@ class FaxDetailsView extends StatelessWidget {
                         child: SizedBox(
                           height: 48,
                           child: OutlinedButton.icon(
-                            onPressed: () => Get.toNamed(AppRoutes.previewEdit),
+                            onPressed: () => Get.toNamed(AppRoutes.previewEdit, arguments: {'title': item.title}),
                             icon: const Icon(Icons.visibility_outlined, size: 17),
                             label: const Text('View Document', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
                             style: OutlinedButton.styleFrom(
@@ -100,7 +109,12 @@ class FaxDetailsView extends StatelessWidget {
                         child: SizedBox(
                           height: 48,
                           child: ElevatedButton.icon(
-                            onPressed: () => AppSnackbar.showSuccess(title: 'Receipt', message: 'Sharing receipt ${item.confirmationId}...'),
+                            onPressed: () {
+                              Clipboard.setData(ClipboardData(
+                                text: 'Fax Receipt\nDocument: ${item.title}\nRecipient: ${item.recipient}\nFax: ${item.faxNumber}\nConfirmation ID: ${item.confirmationId}',
+                              ));
+                              AppSnackbar.showInfo(title: 'Receipt', message: 'Receipt copied (${item.confirmationId}).');
+                            },
                             icon: const Icon(Icons.share_outlined, size: 17),
                             label: const Text('Share Receipt', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
                             style: ElevatedButton.styleFrom(
@@ -118,8 +132,6 @@ class FaxDetailsView extends StatelessWidget {
               ),
             ),
           ),
-        ],
-      ),
     );
   }
 

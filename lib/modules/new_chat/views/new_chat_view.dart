@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../routes/app_routes.dart';
 import '../../home/controllers/home_controller.dart';
 import '../../home/widgets/home_bottom_nav_bar.dart';
@@ -12,7 +13,8 @@ class NewChatView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.homepageBg,
       extendBody: true,
       bottomNavigationBar: HomeBottomNavBar(
         currentIndex: 4,
@@ -21,14 +23,7 @@ class NewChatView extends StatelessWidget {
           Get.until((route) => route.settings.name == AppRoutes.home);
         },
       ),
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-          ),
-          const NewChatBody(),
-        ],
-      ),
+      body: const NewChatBody(),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../controllers/fax_controller.dart';
 
 class SendingFaxView extends StatelessWidget {
@@ -13,13 +14,9 @@ class SendingFaxView extends StatelessWidget {
     return GetBuilder<FaxController>(
       builder: (controller) {
         final pct = (controller.sendingProgress * 100).round();
-        return Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-              ),
-              SafeArea(
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.homepageBg,
+          body: SafeArea(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                   child: Column(
@@ -80,8 +77,6 @@ class SendingFaxView extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
-          ),
         );
       },
     );

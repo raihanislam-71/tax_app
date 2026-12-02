@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../controllers/help_faqs_controller.dart';
 import '../widgets/faq_accordion_item.dart';
 import '../widgets/faq_category_chips.dart';
@@ -21,16 +22,9 @@ class HelpFaqsView extends StatelessWidget {
           : HelpFaqsController(),
       builder: (controller) {
         final faqs = controller.filteredFaqs;
-        return Scaffold(
-          body: SizedBox.expand(
-            child: DecoratedBox(
-              decoration: const BoxDecoration(
-                image: DecorationImage(
-                  image: AssetImage(AppAssets.loginBackground),
-                  fit: BoxFit.cover,
-                ),
-              ),
-              child: SafeArea(
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.loginBackground,
+          body: SafeArea(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   child: Column(
@@ -107,8 +101,6 @@ class HelpFaqsView extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-          ),
         );
       },
     );

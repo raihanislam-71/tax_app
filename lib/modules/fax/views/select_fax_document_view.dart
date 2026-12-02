@@ -3,23 +3,50 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/fax_controller.dart';
 
 class SelectFaxDocumentView extends StatelessWidget {
   const SelectFaxDocumentView({super.key});
 
+  void _pickCategory(FaxController controller) {
+    const categories = ['All', 'income', 'deductions', 'other'];
+    Get.bottomSheet(
+      Container(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        decoration: const BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final cat in categories)
+              ListTile(
+                title: Text(cat[0].toUpperCase() + cat.substring(1)),
+                trailing: controller.selectedCategory == cat
+                    ? const Icon(Icons.check, color: AppColors.cyan)
+                    : null,
+                onTap: () {
+                  controller.setDocCategory(cat);
+                  Get.back();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return GetBuilder<FaxController>(
       builder: (controller) {
-        return Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-              ),
-              SafeArea(
+        final docs = controller.availableDocuments;
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.homepageBg,
+          body: SafeArea(
                 child: Column(
                   children: [
                     Padding(
@@ -59,6 +86,7 @@ class SelectFaxDocumentView extends StatelessWidget {
                           Expanded(
                             flex: 3,
                             child: TextField(
+                              onChanged: controller.setDocSearchQuery,
                               decoration: InputDecoration(
                                 isDense: true,
                                 hintText: 'Search your documents...',
@@ -74,15 +102,25 @@ class SelectFaxDocumentView extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             flex: 2,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(999)),
-                              child: const Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text('Select Category', style: TextStyle(fontSize: 11, color: AppColors.grey)),
-                                  Icon(Icons.keyboard_arrow_down, size: 16, color: AppColors.grey),
-                                ],
+                            child: InkWell(
+                              onTap: () => _pickCategory(controller),
+                              borderRadius: BorderRadius.circular(999),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(999)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        controller.selectedCategory == 'All' ? 'Select Category' : controller.selectedCategory,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 11, color: AppColors.grey),
+                                      ),
+                                    ),
+                                    const Icon(Icons.keyboard_arrow_down, size: 16, color: AppColors.grey),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -91,47 +129,52 @@ class SelectFaxDocumentView extends StatelessWidget {
                     ),
                     const SizedBox(height: 12),
                     Expanded(
-                      child: ListView.separated(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        itemCount: 6,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (_, index) {
-                          final selected = controller.selectedDocIndex == index;
-                          return InkWell(
-                            onTap: () => controller.selectDoc(index),
-                            borderRadius: BorderRadius.circular(18),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                              decoration: BoxDecoration(
-                                color: AppColors.white,
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: selected ? AppColors.cyan : Colors.transparent, width: 1.5),
-                              ),
-                              child: Row(
-                                children: [
-                                  Image.asset(AppAssets.pdfIcon, width: 32, height: 32),
-                                  const SizedBox(width: 12),
-                                  const Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                      child: docs.isEmpty
+                          ? const Center(
+                              child: Text('No documents found', style: TextStyle(fontSize: 14, color: AppColors.grey)),
+                            )
+                          : ListView.separated(
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              itemCount: docs.length,
+                              separatorBuilder: (_, _) => const SizedBox(height: 10),
+                              itemBuilder: (_, index) {
+                                final doc = docs[index];
+                                final selected = controller.selectedDocIndex == index;
+                                return InkWell(
+                                  onTap: () => controller.selectDoc(index),
+                                  borderRadius: BorderRadius.circular(18),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.white,
+                                      borderRadius: BorderRadius.circular(18),
+                                      border: Border.all(color: selected ? AppColors.cyan : Colors.transparent, width: 1.5),
+                                    ),
+                                    child: Row(
                                       children: [
-                                        Text('Salary_Certificate.pdf', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
-                                        SizedBox(height: 2),
-                                        Text('12:01 AM • May 10, 2024', style: TextStyle(fontSize: 11, color: AppColors.grey)),
+                                        Image.asset(AppAssets.pdfIcon, width: 32, height: 32),
+                                        const SizedBox(width: 12),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(doc.title, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                                              const SizedBox(height: 2),
+                                              Text(doc.timestamp, style: const TextStyle(fontSize: 11, color: AppColors.grey)),
+                                            ],
+                                          ),
+                                        ),
+                                        Icon(
+                                          selected ? Icons.check_circle : Icons.radio_button_unchecked,
+                                          color: selected ? AppColors.cyan : AppColors.border,
+                                          size: 22,
+                                        ),
                                       ],
                                     ),
                                   ),
-                                  Icon(
-                                    selected ? Icons.check_circle : Icons.radio_button_unchecked,
-                                    color: selected ? AppColors.cyan : AppColors.border,
-                                    size: 22,
-                                  ),
-                                ],
-                              ),
+                                );
+                              },
                             ),
-                          );
-                        },
-                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
@@ -139,7 +182,16 @@ class SelectFaxDocumentView extends StatelessWidget {
                         width: double.infinity,
                         height: 50,
                         child: ElevatedButton(
-                          onPressed: () => Get.toNamed(AppRoutes.previewEdit, arguments: AppRoutes.addFaxDetails),
+                          onPressed: () {
+                            controller.selectDoc(controller.selectedDocIndex);
+                            Get.toNamed(
+                              AppRoutes.previewEdit,
+                              arguments: {
+                                'nextRoute': AppRoutes.addFaxDetails,
+                                'document': controller.selectedDocument,
+                              },
+                            );
+                          },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
                             foregroundColor: AppColors.white,
@@ -153,8 +205,6 @@ class SelectFaxDocumentView extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
-          ),
         );
       },
     );

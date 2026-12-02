@@ -8,10 +8,16 @@ class NotificationsHeader extends StatelessWidget {
     super.key,
     required this.onMarkAllRead,
     required this.onSearchTap,
+    this.isSearchVisible = false,
+    this.searchHint = 'Search notifications...',
+    this.onSearchChanged,
   });
 
   final VoidCallback onMarkAllRead;
   final VoidCallback onSearchTap;
+  final bool isSearchVisible;
+  final String searchHint;
+  final ValueChanged<String>? onSearchChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -21,32 +27,63 @@ class NotificationsHeader extends StatelessWidget {
           icon: Icons.arrow_back,
           onTap: () => Get.back(),
         ),
-        const SizedBox(width: 14),
-        const Text(
-          'Notifications',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: AppColors.ink,
+        const SizedBox(width: 12),
+        if (isSearchVisible) ...[
+          Expanded(
+            child: SizedBox(
+              height: 38,
+              child: TextField(
+                autofocus: true,
+                onChanged: onSearchChanged,
+                style: const TextStyle(fontSize: 13.5, color: AppColors.ink),
+                decoration: InputDecoration(
+                  isDense: true,
+                  hintText: searchHint,
+                  hintStyle: const TextStyle(fontSize: 13, color: AppColors.grey),
+                  prefixIcon: const Icon(Icons.search, size: 17, color: AppColors.grey),
+                  filled: true,
+                  fillColor: AppColors.white,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(999),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+            ),
           ),
-        ),
-        const Spacer(),
-        GestureDetector(
-          onTap: onMarkAllRead,
-          child: const Text(
-            'Mark all read',
+          const SizedBox(width: 10),
+          _circleButton(
+            icon: Icons.close,
+            onTap: onSearchTap,
+          ),
+        ] else ...[
+          const Text(
+            'Notifications',
             style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
               color: AppColors.ink,
             ),
           ),
-        ),
-        const SizedBox(width: 10),
-        _circleButton(
-          icon: Icons.search,
-          onTap: onSearchTap,
-        ),
+          const Spacer(),
+          GestureDetector(
+            onTap: onMarkAllRead,
+            child: const Text(
+              'Mark all read',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.ink,
+              ),
+            ),
+          ),
+          const SizedBox(width: 10),
+          _circleButton(
+            icon: Icons.search,
+            onTap: onSearchTap,
+          ),
+        ],
       ],
     );
   }

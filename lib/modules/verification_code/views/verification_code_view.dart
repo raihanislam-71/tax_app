@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../../../core/widgets/circular_back_button.dart';
 import '../../../core/widgets/primary_button.dart';
@@ -38,16 +39,9 @@ class _VerificationCodeViewState extends State<VerificationCodeView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SizedBox.expand(
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(AppAssets.loginBackground),
-              fit: BoxFit.cover,
-            ),
-          ),
-          child: SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.loginBackground,
+      body: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
@@ -71,22 +65,22 @@ class _VerificationCodeViewState extends State<VerificationCodeView> {
                               ),
                               const SizedBox(height: 28),
                               AppTextField(
-                                label: 'EMAIL ADDRESS',
-                                hint: 'tanzidaqwa@gmail.com',
+                                label: 'Email Address',
+                                hint: 'Enter your email',
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,
                                 textInputAction: TextInputAction.done,
                                 labelStyle: AppTextStyles.label.copyWith(
-                                  fontSize: 10.5,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: AppColors.grey,
-                                  letterSpacing: 0.7,
                                 ),
                               ),
                               const SizedBox(height: 24),
                               PrimaryButton(
                                 label: 'Send Code',
-                                height: 52,
+                                height: 56,
+                                isLoading: controller.isLoading,
                                 onPressed: () =>
                                     controller.sendCode(_emailController.text),
                               ),
@@ -100,8 +94,6 @@ class _VerificationCodeViewState extends State<VerificationCodeView> {
                 );
               },
             ),
-          ),
-        ),
       ),
     );
   }

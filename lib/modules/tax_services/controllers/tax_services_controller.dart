@@ -1,101 +1,194 @@
+import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
+import 'package:url_launcher/url_launcher.dart';
 
+import '../../../core/constants/api_endpoints.dart';
 import '../../../core/constants/app_assets.dart';
+import '../../../core/network/api_client.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../routes/app_routes.dart';
 import '../models/tax_services_models.dart';
 
+part 'tax_services_controller_search.dart';
+part 'tax_services_controller_offices.dart';
+part 'tax_services_controller_actions.dart';
+
 class TaxServicesController extends GetxController {
   String stateSearchQuery = '';
-  String selectedOfficeState = 'New York';
+  String officeStateSearch = '';
+  String selectedOfficeLocation = '';
+  bool hasActiveOfficeFilter = false;
+  bool isLoading = false;
+  bool isLoadingStates = false;
+  bool isLoadingOffices = false;
+  bool isLoadingDetail = false;
+  String statesError = '';
+  double? userLat;
+  double? userLng;
 
-  final List<String> officeStates = const [
-    'New York',
-    'California',
-    'Texas',
-    'Florida',
-    'Washington, DC',
-  ];
+  IrsInfoModel irsInfo = IrsInfoModel.defaultInfo;
+  List<StateAgencyModel> allStates = [];
+  List<IrsOfficeModel> allOffices = [];
+  List<IrsOfficeModel> nearbyOffices = [];
+  StateAgencyModel? selectedStateDetail;
+  IrsOfficeModel? selectedOfficeDetail;
 
-  final List<StateAgencyModel> featuredStates = const [
-    StateAgencyModel(
-      abbr: 'CA',
-      name: 'California',
-      agencyName: 'Franchise Tax Board',
-      subtitle: 'State of California · Income tax',
-      phone: '(800) 852-5711',
-      website: 'ftb.ca.gov',
-      address: 'PO Box 942840, Sacramento, CA 94240',
-      hours: 'Mon–Fri, 8 AM – 5 PM PT',
-    ),
-    StateAgencyModel(
-      abbr: 'NC',
-      name: 'North Carolina',
-      agencyName: 'NC Department of Revenue',
-      subtitle: 'State of North Carolina · Income tax',
-      phone: '(877) 252-3052',
-      website: 'ncdor.gov',
-      address: 'PO Box 25000, Raleigh, NC 27640',
-      hours: 'Mon–Fri, 8 AM – 5 PM ET',
-    ),
-    StateAgencyModel(
-      abbr: 'SC',
-      name: 'South Carolina',
-      agencyName: 'SC Department of Revenue',
-      subtitle: 'State of South Carolina · Income tax',
-      phone: '(844) 898-8542',
-      website: 'dor.sc.gov',
-      address: '300A Outlet Pointe Blvd, Columbia, SC 29210',
-      hours: 'Mon–Fri, 8:30 AM – 5 PM ET',
-    ),
-  ];
+  @override
+  void onInit() {
+    super.onInit();
+    fetchTaxServices();
+  }
 
-  final List<String> allStateNames = const [
-    'Alabama',
-    'Alaska',
-    'Arizona',
-    'Arkansas',
-    'Colorado',
-  ];
-
-  final List<IrsOfficeModel> nearbyOffices = const [
-    IrsOfficeModel(
-      name: 'IRS Taxpayer Assistance Center',
-      address: '1111 Constitution Ave NW,\nWashington, DC 20224',
-      distance: '2.5 mi',
-      imageAsset: AppAssets.irsOffice1,
-      phone: '1-800-829-1040',
-      hours: 'Mon – Fri, 8 AM – 5 PM (ET)',
-    ),
-    IrsOfficeModel(
-      name: 'IRS Local Office',
-      address: '1200 Pennsylvania Ave NW,\nWashington, DC 20004',
-      distance: '3.8 mi',
-      imageAsset: AppAssets.irsOffice2,
-      phone: '1-800-829-1040',
-      hours: 'Mon – Fri, 8:30 AM – 4:30 PM (ET)',
-    ),
-  ];
-
-  void updateStateSearch(String value) {
-    stateSearchQuery = value;
+  Future<void> fetchTaxServices() async {
+    if (isLoading) return;
+    isLoading = true;
     update();
+    try {
+      final results = await Future.wait<ApiResponse>([
+        _getSafely(ApiEndpoints.taxIrs),
+        _getSafely(ApiEndpoints.taxStates),
+        _getSafely(ApiEndpoints.taxOffices),
+      ]);
+      try {
+        _applyStatesResponse(results[1]);
+      } catch (_) {}
+      try {
+        if (results[0].success && results[0].data is Map<String, dynamic>) {
+          irsInfo = IrsInfoModel.fromJson(
+            results[0].data as Map<String, dynamic>,
+          );
+        }
+      } catch (_) {}
+      try {
+        final officeItems = _extractList(results[2].data, const [
+          'offices',
+          'items',
+          'results',
+          'data',
+        ]);
+        if (results[2].success && officeItems.isNotEmpty) {
+          allOffices = _parseOffices(officeItems);
+          if (!hasActiveOfficeFilter) {
+            nearbyOffices = List<IrsOfficeModel>.from(allOffices);
+          }
+          final locations = availableOfficeLocations;
+          if (selectedOfficeLocation.isEmpty && locations.isNotEmpty) {
+            selectedOfficeLocation = locations.first.key;
+          }
+        }
+      } catch (_) {}
+    } catch (_) {
+      // Keep UI responsive even if parsing or network fails.
+    } finally {
+      isLoading = false;
+      update();
+    }
   }
 
-  void setSelectedOfficeState(String value) {
-    selectedOfficeState = value;
+  Future<void> fetchStates() async {
+    if (isLoadingStates) return;
+    isLoadingStates = true;
+    statesError = '';
     update();
+    try {
+      final response = await _getSafely(ApiEndpoints.taxStates);
+      _applyStatesResponse(response);
+    } catch (_) {
+      statesError = 'Unable to load states. Please try again.';
+    } finally {
+      isLoadingStates = false;
+      update();
+    }
   }
 
-  void openStateDetails(StateAgencyModel state) {
-    Get.toNamed(AppRoutes.stateAgencyDetails, arguments: state);
+  void _applyStatesResponse(ApiResponse response) {
+    final stateItems = _extractStateItems(response.data);
+    if (response.success && stateItems.isNotEmpty) {
+      allStates = _parseStateItems(stateItems);
+      statesError = '';
+    } else if (!response.success) {
+      statesError = response.message.isNotEmpty
+          ? response.message
+          : 'Unable to load states (${response.statusCode})';
+    }
   }
 
-  void openOfficeDetails(IrsOfficeModel office) {
-    Get.toNamed(AppRoutes.irsOfficeDetails, arguments: office);
+  List<dynamic> _extractStateItems(dynamic raw) {
+    if (raw is List) return raw;
+    if (raw is! Map) return const [];
+    final map = Map<String, dynamic>.from(raw);
+    final merged = <dynamic>[];
+    final featured = map['featured'];
+    if (featured is List) merged.addAll(featured);
+    final list = _extractList(map, const [
+      'states',
+      'all',
+      'others',
+      'items',
+      'agencies',
+      'stateAgencies',
+      'results',
+      'list',
+      'rows',
+      'records',
+      'data',
+    ]);
+    if (list.isNotEmpty) {
+      merged.addAll(list);
+      return merged;
+    }
+    for (final value in map.values) {
+      if (value is Map) {
+        final nested = _extractStateItems(value);
+        if (nested.isNotEmpty) return nested;
+      }
+    }
+    if (map.values.every((v) => v is Map)) {
+      return map.entries.map((e) {
+        final item = Map<String, dynamic>.from(e.value as Map);
+        item.putIfAbsent('code', () => e.key);
+        return item;
+      }).toList();
+    }
+    return merged;
   }
 
-  void triggerAction(String title, String message) {
-    AppSnackbar.showSuccess(title: title, message: message);
+  Future<ApiResponse> _getSafely(String path) async {
+    try {
+      return await ApiClient.get(path);
+    } catch (_) {
+      return ApiResponse.failure('Request failed');
+    }
+  }
+
+  List<dynamic> _extractList(dynamic raw, List<String> keys) {
+    if (raw is List) return raw;
+    if (raw is Map<String, dynamic>) {
+      for (final key in keys) {
+        final value = raw[key];
+        if (value is List) return value;
+      }
+    }
+    return const [];
+  }
+
+  List<IrsOfficeModel> _parseOffices(List raw) {
+    const assets = [
+      AppAssets.irsOfficeHero,
+      AppAssets.irsOffice1,
+      AppAssets.irsOffice2,
+    ];
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .toList()
+        .asMap()
+        .entries
+        .map(
+          (entry) => IrsOfficeModel.fromJson(
+            entry.value,
+            fallbackAsset: assets[entry.key % assets.length],
+          ),
+        )
+        .toList();
   }
 }

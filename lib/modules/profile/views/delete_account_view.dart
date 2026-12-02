@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../controllers/profile_controller.dart';
 import '../widgets/delete_account_warnings.dart';
 
@@ -40,13 +41,9 @@ class _DeleteAccountViewState extends State<DeleteAccountView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-          ),
-          SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.homepageBg,
+      body: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
               child: Column(
@@ -100,8 +97,6 @@ class _DeleteAccountViewState extends State<DeleteAccountView> {
               ),
             ),
           ),
-        ],
-      ),
     );
   }
 

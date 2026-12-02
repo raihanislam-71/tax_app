@@ -2,19 +2,48 @@ import 'package:flutter/material.dart';
 
 import '../../../core/constants/app_colors.dart';
 
-class AskQuestionSection extends StatelessWidget {
+class AskQuestionSection extends StatefulWidget {
   const AskQuestionSection({
     super.key,
-    required this.textController,
+    required this.questionText,
+    required this.onQuestionChanged,
     required this.suggestions,
     required this.onSuggestionTap,
     required this.onSubmit,
   });
 
-  final TextEditingController textController;
+  final String questionText;
+  final ValueChanged<String> onQuestionChanged;
   final List<String> suggestions;
   final ValueChanged<String> onSuggestionTap;
   final VoidCallback onSubmit;
+
+  @override
+  State<AskQuestionSection> createState() => _AskQuestionSectionState();
+}
+
+class _AskQuestionSectionState extends State<AskQuestionSection> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.questionText);
+  }
+
+  @override
+  void didUpdateWidget(covariant AskQuestionSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.questionText != _controller.text) {
+      _controller.text = widget.questionText;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,30 +52,17 @@ class AskQuestionSection extends StatelessWidget {
       children: [
         const Text(
           "WHAT'S ON YOUR MIND?",
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.6,
-            color: AppColors.ink,
-          ),
+          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: AppColors.ink),
         ),
         const SizedBox(height: 8),
         const Text(
           'Ask Your\nTax Question',
-          style: TextStyle(
-            fontSize: 28,
-            height: 1.15,
-            fontWeight: FontWeight.w800,
-            color: AppColors.ink,
-          ),
+          style: TextStyle(fontSize: 28, height: 1.15, fontWeight: FontWeight.w800, color: AppColors.ink),
         ),
         const SizedBox(height: 8),
         const Text(
           'Get instant answer to your tax-related questions',
-          style: TextStyle(
-            fontSize: 14,
-            color: AppColors.grey,
-          ),
+          style: TextStyle(fontSize: 14, color: AppColors.grey),
         ),
         const SizedBox(height: 16),
         _buildSearchBar(),
@@ -63,13 +79,7 @@ class AskQuestionSection extends StatelessWidget {
         color: AppColors.white,
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: AppColors.border),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0F0A2540),
-            blurRadius: 12,
-            offset: Offset(0, 4),
-          ),
-        ],
+        boxShadow: const [BoxShadow(color: Color(0x0F0A2540), blurRadius: 12, offset: Offset(0, 4))],
       ),
       child: Row(
         children: [
@@ -77,8 +87,9 @@ class AskQuestionSection extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: TextField(
-              controller: textController,
-              onSubmitted: (_) => onSubmit(),
+              controller: _controller,
+              onChanged: widget.onQuestionChanged,
+              onSubmitted: (_) => widget.onSubmit(),
               decoration: const InputDecoration(
                 hintText: 'Ask for anything',
                 hintStyle: TextStyle(color: AppColors.grey, fontSize: 14),
@@ -89,30 +100,19 @@ class AskQuestionSection extends StatelessWidget {
           ),
           IconButton(
             onPressed: () {},
-            icon: const Icon(
-              Icons.mic_none_rounded,
-              color: AppColors.ink,
-              size: 22,
-            ),
+            icon: const Icon(Icons.mic_none_rounded, color: AppColors.ink, size: 22),
             constraints: const BoxConstraints(),
             padding: const EdgeInsets.symmetric(horizontal: 6),
           ),
           const SizedBox(width: 4),
           InkWell(
-            onTap: onSubmit,
+            onTap: widget.onSubmit,
             borderRadius: BorderRadius.circular(999),
             child: Container(
               width: 38,
               height: 38,
-              decoration: const BoxDecoration(
-                color: AppColors.darkBanner,
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.send_rounded,
-                color: AppColors.white,
-                size: 18,
-              ),
+              decoration: const BoxDecoration(color: AppColors.darkBanner, shape: BoxShape.circle),
+              child: const Icon(Icons.send_rounded, color: AppColors.white, size: 18),
             ),
           ),
         ],
@@ -125,23 +125,26 @@ class AskQuestionSection extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         children: [
-        _SuggestionPill(
-          icon: '🔍',
-          text: suggestions[0],
-          onTap: () => onSuggestionTap(suggestions[0]),
-        ),
-        const SizedBox(width: 8),
-        _SuggestionPill(
-          icon: '✨',
-          text: suggestions[1],
-          onTap: () => onSuggestionTap(suggestions[1]),
-        ),
-        const SizedBox(width: 8),
-        const CircleAvatar(
-          radius: 18,
-          backgroundColor: AppColors.darkBanner,
-          child: Icon(Icons.more_horiz, color: AppColors.white, size: 18),
-        ),
+          if (widget.suggestions.isNotEmpty)
+            _SuggestionPill(
+              icon: '🔍',
+              text: widget.suggestions[0],
+              onTap: () => widget.onSuggestionTap(widget.suggestions[0]),
+            ),
+          if (widget.suggestions.length > 1) ...[
+            const SizedBox(width: 8),
+            _SuggestionPill(
+              icon: '✨',
+              text: widget.suggestions[1],
+              onTap: () => widget.onSuggestionTap(widget.suggestions[1]),
+            ),
+          ],
+          const SizedBox(width: 8),
+          const CircleAvatar(
+            radius: 18,
+            backgroundColor: AppColors.darkBanner,
+            child: Icon(Icons.more_horiz, color: AppColors.white, size: 18),
+          ),
         ],
       ),
     );
@@ -149,11 +152,7 @@ class AskQuestionSection extends StatelessWidget {
 }
 
 class _SuggestionPill extends StatelessWidget {
-  const _SuggestionPill({
-    required this.icon,
-    required this.text,
-    required this.onTap,
-  });
+  const _SuggestionPill({required this.icon, required this.text, required this.onTap});
 
   final String icon;
   final String text;
@@ -170,21 +169,16 @@ class _SuggestionPill extends StatelessWidget {
           color: AppColors.white,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: AppColors.border),
-        boxShadow: const [
-          BoxShadow(color: Color(0x0A0A2540), blurRadius: 8, offset: Offset(0, 2)),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(icon, style: const TextStyle(fontSize: 12)),
-          const SizedBox(width: 6),
-          Text(
-            text,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.ink),
-          ),
-        ],
-      ),
+          boxShadow: const [BoxShadow(color: Color(0x0A0A2540), blurRadius: 8, offset: Offset(0, 2))],
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(icon, style: const TextStyle(fontSize: 12)),
+            const SizedBox(width: 6),
+            Text(text, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.ink)),
+          ],
+        ),
       ),
     );
   }

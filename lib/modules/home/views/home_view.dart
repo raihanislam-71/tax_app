@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../documents/widgets/documents_tab_body.dart';
 import '../../new_chat/widgets/new_chat_body.dart';
 import '../../tax_services/widgets/tax_services_tab_body.dart';
@@ -16,32 +17,22 @@ class HomeView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetBuilder<HomeController>(
-      init: HomeController(),
       builder: (controller) {
-        return Scaffold(
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.homepageBg,
           extendBody: true,
           bottomNavigationBar: HomeBottomNavBar(
             currentIndex: controller.currentNavIndex,
             onTap: controller.changeNavIndex,
           ),
-          body: Stack(
+          body: IndexedStack(
+            index: controller.currentNavIndex,
             children: [
-              Positioned.fill(
-                child: Image.asset(
-                  AppAssets.homepageBg,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              IndexedStack(
-                index: controller.currentNavIndex,
-                children: [
-                  HomeTabBody(controller: controller),
-                  const TaxServicesTabBody(),
-                  const DocumentsTabBody(),
-                  const ProfileTabBody(),
-                  const NewChatBody(),
-                ],
-              ),
+              HomeTabBody(controller: controller),
+              const TaxServicesTabBody(),
+              const DocumentsTabBody(),
+              const ProfileTabBody(),
+              const NewChatBody(),
             ],
           ),
         );

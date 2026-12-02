@@ -7,11 +7,13 @@ class ChatInputCard extends StatelessWidget {
     super.key,
     required this.controller,
     required this.onSend,
+    this.creditsLabel = '5 Credits Free',
     this.onCreditsTap,
   });
 
   final TextEditingController controller;
   final VoidCallback onSend;
+  final String creditsLabel;
   final VoidCallback? onCreditsTap;
 
   @override
@@ -51,18 +53,18 @@ class ChatInputCard extends StatelessWidget {
                     color: const Color(0xFF2B2F36),
                     borderRadius: BorderRadius.circular(999),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
+                      const Icon(
                         Icons.monetization_on,
                         size: 13,
                         color: AppColors.gold,
                       ),
-                      SizedBox(width: 5),
+                      const SizedBox(width: 5),
                       Text(
-                        '1 Credit/Message',
-                        style: TextStyle(
+                        creditsLabel,
+                        style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
                           color: AppColors.gold,

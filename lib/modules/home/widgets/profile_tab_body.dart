@@ -5,40 +5,43 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../routes/app_routes.dart';
+import '../../profile/controllers/profile_controller.dart';
 
 class ProfileTabBody extends StatelessWidget {
   const ProfileTabBody({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTopBar(),
-            const SizedBox(height: 16),
-            const Text(
-              'Profile',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.ink),
-            ),
-            const SizedBox(height: 14),
-            _buildUserCard(),
-            const SizedBox(height: 14),
-            _buildUpgradeBanner(),
-            const SizedBox(height: 14),
-            _buildMenuCard(),
-            const SizedBox(height: 12),
-            _buildLogoutCard(),
-          ],
+    return GetBuilder<ProfileController>(
+      builder: (controller) => SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 110),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildTopBar(controller.unreadNotifications),
+              const SizedBox(height: 16),
+              const Text(
+                'Profile',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.ink),
+              ),
+              const SizedBox(height: 14),
+              _buildUserCard(controller),
+              const SizedBox(height: 14),
+              _buildUpgradeBanner(controller),
+              const SizedBox(height: 14),
+              _buildMenuCard(),
+              const SizedBox(height: 12),
+              _buildLogoutCard(controller),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildTopBar() {
+  Widget _buildTopBar(int unreadCount) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -49,11 +52,30 @@ class ProfileTabBody extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(999)),
-            child: const Row(
+            child: Row(
               children: [
-                Icon(Icons.notifications_none_rounded, size: 17, color: AppColors.ink),
-                SizedBox(width: 4),
-                Text('3', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    const Icon(Icons.notifications_none_rounded, size: 17, color: AppColors.ink),
+                    if (unreadCount > 0)
+                      Positioned(
+                        right: -2,
+                        top: -2,
+                        child: Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: AppColors.error,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: AppColors.white, width: 1.2),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(width: 4),
+                Text('$unreadCount', style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
               ],
             ),
           ),
@@ -62,7 +84,9 @@ class ProfileTabBody extends StatelessWidget {
     );
   }
 
-  Widget _buildUserCard() {
+  Widget _buildUserCard(ProfileController controller) {
+    final name = controller.user?.fullName ?? 'User';
+    final email = controller.user?.email ?? '';
     return InkWell(
       onTap: () => Get.toNamed(AppRoutes.editProfile),
       borderRadius: BorderRadius.circular(18),
@@ -75,16 +99,26 @@ class ProfileTabBody extends StatelessWidget {
         child: Row(
           children: [
             ClipOval(
-              child: Image.asset(AppAssets.avatar, width: 48, height: 48, fit: BoxFit.cover),
+              child: controller.pickedAvatarBytes != null
+                  ? Image.memory(controller.pickedAvatarBytes!, width: 48, height: 48, fit: BoxFit.cover)
+                  : (controller.user?.avatar != null && controller.user!.avatar!.isNotEmpty
+                      ? Image.network(
+                          controller.user!.avatar!,
+                          width: 48,
+                          height: 48,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, _, _) => Image.asset(AppAssets.avatar, width: 48, height: 48, fit: BoxFit.cover),
+                        )
+                      : Image.asset(AppAssets.avatar, width: 48, height: 48, fit: BoxFit.cover)),
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Keira', style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
-                  SizedBox(height: 2),
-                  Text('keira@example.com', style: TextStyle(fontSize: 12.5, color: AppColors.grey)),
+                  Text(name, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                  const SizedBox(height: 2),
+                  Text(email, style: const TextStyle(fontSize: 12.5, color: AppColors.grey)),
                 ],
               ),
             ),
@@ -95,7 +129,8 @@ class ProfileTabBody extends StatelessWidget {
     );
   }
 
-  Widget _buildUpgradeBanner() {
+  Widget _buildUpgradeBanner(ProfileController controller) {
+    final isPremium = controller.isPremium;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -106,26 +141,39 @@ class ProfileTabBody extends StatelessWidget {
         children: [
           Image.asset(AppAssets.goldCrown, width: 28, height: 28),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Upgrade to Premium', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: AppColors.white)),
-                SizedBox(height: 3),
-                Text('Upgrade to Premium for a personalized experience.', style: TextStyle(fontSize: 11.5, color: AppColors.lightGrey)),
+                Text(
+                  isPremium ? 'Premium Active' : 'Upgrade to Premium',
+                  style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: AppColors.white),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  isPremium
+                      ? 'All premium features are unlocked.'
+                      : 'Upgrade to Premium for a personalized experience.',
+                  style: const TextStyle(fontSize: 11.5, color: AppColors.lightGrey),
+                ),
               ],
             ),
           ),
           const SizedBox(width: 8),
           GestureDetector(
-            onTap: () => Get.toNamed(AppRoutes.upgrade),
+            onTap: () => Get.toNamed(
+              isPremium ? AppRoutes.mySubscription : AppRoutes.upgrade,
+            ),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
                 color: const Color(0xFF2E343D),
                 borderRadius: BorderRadius.circular(999),
               ),
-              child: const Text('Upgrade >', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.white)),
+              child: Text(
+                isPremium ? 'Manage >' : 'Upgrade >',
+                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.white),
+              ),
             ),
           ),
         ],
@@ -172,9 +220,9 @@ class ProfileTabBody extends StatelessWidget {
     );
   }
 
-  Widget _buildLogoutCard() {
+  Widget _buildLogoutCard(ProfileController controller) {
     return InkWell(
-      onTap: () => Get.offAllNamed(AppRoutes.login),
+      onTap: controller.confirmLogout,
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
-import '../../../routes/app_routes.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../controllers/notifications_controller.dart';
 import '../widgets/notification_card.dart';
 import '../widgets/notifications_header.dart';
@@ -16,45 +16,74 @@ class NotificationsView extends StatelessWidget {
     return GetBuilder<NotificationsController>(
       builder: (controller) {
         final items = controller.filteredNotifications;
-        return Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-              ),
-              SafeArea(
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.homepageBg,
+          body: SafeArea(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
                       child: NotificationsHeader(
+                        isSearchVisible: controller.isSearchVisible,
+                        searchHint:
+                            'Search ${controller.filters[controller.selectedFilterIndex].toLowerCase()} notifications...',
+                        onSearchChanged: controller.updateSearchQuery,
                         onMarkAllRead: controller.markAllAsRead,
-                        onSearchTap: () =>
-                            Get.toNamed(AppRoutes.notificationUpdates),
+                        onSearchTap: controller.toggleSearch,
                       ),
                     ),
-                    _buildFilterChips(controller),
-                    const SizedBox(height: 14),
                     Expanded(
-                      child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-                        itemCount: items.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 12),
-                        itemBuilder: (context, index) {
-                          final item = items[index];
-                          return NotificationCard(
-                            item: item,
-                            onTap: () => controller.markAsRead(item),
-                          );
-                        },
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onTap: controller.isSearchVisible
+                            ? () {
+                                FocusScope.of(context).unfocus();
+                                controller.closeSearch();
+                              }
+                            : null,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildFilterChips(controller),
+                            const SizedBox(height: 14),
+                            Expanded(
+                              child: items.isEmpty
+                                  ? const Center(
+                                      child: Text(
+                                        'No notifications found',
+                                        style: TextStyle(
+                                            fontSize: 14, color: AppColors.grey),
+                                      ),
+                                    )
+                                  : ListView.separated(
+                                      padding: const EdgeInsets.fromLTRB(
+                                          20, 0, 20, 24),
+                                      itemCount: items.length,
+                                      separatorBuilder: (_, _) =>
+                                          const SizedBox(height: 12),
+                                      itemBuilder: (context, index) {
+                                        final item = items[index];
+                                        return NotificationCard(
+                                          item: item,
+                                          onTap: () {
+                                            if (controller.isSearchVisible) {
+                                              FocusScope.of(context).unfocus();
+                                              controller.closeSearch();
+                                            }
+                                            controller.markAsRead(item);
+                                          },
+                                        );
+                                      },
+                                    ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
         );
       },
     );

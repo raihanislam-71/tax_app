@@ -5,11 +5,13 @@ import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/utils/app_snackbar.dart';
 import '../../../core/utils/app_validators.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../create_account/widgets/country_phone_field.dart';
 import '../../create_account/widgets/create_account_input_field.dart';
 import '../controllers/profile_controller.dart';
+import '../widgets/profile_avatar_picker.dart';
 
 class EditProfileView extends StatefulWidget {
   const EditProfileView({super.key});
@@ -20,15 +22,21 @@ class EditProfileView extends StatefulWidget {
 
 class _EditProfileViewState extends State<EditProfileView> {
   final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController(text: 'Thabo Nkosi');
-  final _emailController = TextEditingController(text: 'thabo.nkosi@email.com');
-  final _phoneController = TextEditingController(text: '82 555 1234');
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
   late final ProfileController _controller;
 
   @override
   void initState() {
     super.initState();
     _controller = Get.find<ProfileController>();
+    final user = _controller.user;
+    if (user != null) {
+      _nameController.text = user.fullName;
+      _emailController.text = user.email;
+      _phoneController.text = user.phone ?? '';
+    }
   }
 
   @override
@@ -58,13 +66,16 @@ class _EditProfileViewState extends State<EditProfileView> {
   Widget build(BuildContext context) {
     return GetBuilder<ProfileController>(
       builder: (controller) {
-        return Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-              ),
-              SafeArea(
+        final displayName = controller.user?.fullName.isNotEmpty == true
+            ? controller.user!.fullName
+            : (_nameController.text.isNotEmpty ? _nameController.text : 'User');
+        final displayEmail = controller.user?.email.isNotEmpty == true
+            ? controller.user!.email
+            : _emailController.text;
+
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.homepageBg,
+          body: SafeArea(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                   child: Form(
@@ -94,14 +105,26 @@ class _EditProfileViewState extends State<EditProfileView> {
                           ],
                         ),
                         const SizedBox(height: 22),
-                        Center(child: _buildAvatar()),
+                        Center(
+                          child: ProfileAvatarPicker(
+                            pickedBytes: controller.pickedAvatarBytes,
+                            avatarUrl: controller.user?.avatar,
+                            onPick: (cam) => controller.pickAvatar(fromCamera: cam),
+                          ),
+                        ),
                         const SizedBox(height: 12),
-                        const Center(
-                          child: Text('Thabo Nkosi', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                        Center(
+                          child: Text(
+                            displayName,
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppColors.ink),
+                          ),
                         ),
                         const SizedBox(height: 2),
-                        const Center(
-                          child: Text('thabo.nkosi@email.com', style: TextStyle(fontSize: 12.5, color: AppColors.grey)),
+                        Center(
+                          child: Text(
+                            displayEmail,
+                            style: const TextStyle(fontSize: 12.5, color: AppColors.grey),
+                          ),
                         ),
                         const SizedBox(height: 24),
                         CreateAccountInputField(
@@ -128,41 +151,19 @@ class _EditProfileViewState extends State<EditProfileView> {
                           validator: (v) => AppValidators.validatePhone(v ?? ''),
                         ),
                         const SizedBox(height: 24),
-                        PrimaryButton(label: 'Save Changes', height: 50, onPressed: _save),
+                        PrimaryButton(
+                          label: 'Save Changes',
+                          height: 50,
+                          isLoading: controller.isLoading,
+                          onPressed: _save,
+                        ),
                       ],
                     ),
                   ),
                 ),
               ),
-            ],
-          ),
         );
       },
-    );
-  }
-
-  Widget _buildAvatar() {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        ClipOval(
-          child: Image.asset(AppAssets.avatar, width: 76, height: 76, fit: BoxFit.cover),
-        ),
-        Positioned(
-          right: -2,
-          bottom: -2,
-          child: Container(
-            width: 26,
-            height: 26,
-            decoration: const BoxDecoration(
-              color: AppColors.white,
-              shape: BoxShape.circle,
-              boxShadow: [BoxShadow(color: Color(0x180A2540), blurRadius: 6)],
-            ),
-            child: const Icon(Icons.camera_alt_outlined, size: 14, color: AppColors.cyan),
-          ),
-        ),
-      ],
     );
   }
 }

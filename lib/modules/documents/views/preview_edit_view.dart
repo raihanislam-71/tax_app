@@ -3,21 +3,198 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../core/utils/app_snackbar.dart';
+import '../../../core/utils/pdf_downloader.dart';
+import '../../../core/utils/pdf_generator.dart';
 import '../../../routes/app_routes.dart';
+import '../controllers/documents_controller.dart';
+import '../models/document_item_model.dart';
+import '../models/editable_form_data.dart';
+import '../widgets/a4_form_sheet.dart';
 
-class PreviewEditView extends StatelessWidget {
+class PreviewEditView extends StatefulWidget {
   const PreviewEditView({super.key});
 
   @override
+  State<PreviewEditView> createState() => _PreviewEditViewState();
+}
+
+class _PreviewEditViewState extends State<PreviewEditView> {
+  late EditableFormData _formData;
+  String? _nextRoute;
+  String _docCategory = 'other';
+  String? _docId;
+  String _originalTitle = '';
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final (title, nextRoute, category, docId) = _parseArgs();
+    _nextRoute = nextRoute;
+    _docCategory = category;
+    _docId = docId;
+    _originalTitle = title;
+    final saved = Get.isRegistered<DocumentsController>()
+        ? Get.find<DocumentsController>()
+            .getSavedFormData(docId: _docId, title: title)
+        : null;
+    _formData = saved ?? EditableFormData.forTitle(title);
+    if (saved == null && _docId != null && _docId!.isNotEmpty) {
+      _loadServerFormData();
+    }
+  }
+
+  Future<void> _loadServerFormData() async {
+    if (!Get.isRegistered<DocumentsController>() || _docId == null) return;
+    final loaded =
+        await Get.find<DocumentsController>().loadFormDataFromServer(_docId!);
+    if (loaded != null && mounted) {
+      setState(() => _formData = loaded);
+    }
+  }
+
+  (String, String?, String, String?) _parseArgs() {
+    final arg = Get.arguments;
+    if (arg is String) {
+      return (
+        arg.startsWith('/') ? 'Tax_Return_2024.pdf' : arg,
+        arg.startsWith('/') ? arg : null,
+        'other',
+        null,
+      );
+    }
+    if (arg is DocumentItemModel) {
+      return (
+        arg.title,
+        null,
+        arg.isIrsForm ? 'other' : (arg.category.isNotEmpty ? arg.category : 'other'),
+        arg.isIrsForm || arg.id.isEmpty ? null : arg.id,
+      );
+    }
+    if (arg is Map) {
+      final doc = arg['document'] is DocumentItemModel ? arg['document'] as DocumentItemModel : null;
+      final nextRoute = arg['nextRoute'] as String?;
+      final title = doc?.title ?? (arg['title'] as String? ?? 'Form 1040');
+      final cat = (doc != null && !doc.isIrsForm && doc.category.isNotEmpty)
+          ? doc.category
+          : 'other';
+      final id = (doc != null && !doc.isIrsForm && doc.id.isNotEmpty) ? doc.id : null;
+      return (title, nextRoute, cat, id);
+    }
+    return ('Form 1040', null, 'other', null);
+  }
+
+  Future<void> _saveChanges() async {
+    if (_nextRoute != null) {
+      Get.toNamed(_nextRoute!);
+      return;
+    }
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      final bytes = buildPdfBytes(_formData);
+      final controller = Get.isRegistered<DocumentsController>()
+          ? Get.find<DocumentsController>()
+          : Get.put(DocumentsController());
+      final err = await controller.saveEditedPdfToDocuments(
+        bytes: bytes,
+        formData: _formData,
+        category: _docCategory,
+        docId: _docId,
+        originalTitle: _originalTitle,
+      );
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      if (err == null) {
+        Get.back(closeOverlays: true);
+        AppSnackbar.showSuccess(
+          title: 'Saved',
+          message: 'Changes saved to ${_formData.title}.',
+        );
+      } else {
+        AppSnackbar.showError(
+          title: 'Save Failed',
+          message: err,
+        );
+      }
+    } catch (_) {
+      if (mounted) setState(() => _isSaving = false);
+      AppSnackbar.showError(
+        title: 'Save Failed',
+        message: 'Could not save changes.',
+      );
+    }
+  }
+
+  Future<void> _openEditor(String tool) async {
+    final updated = await Get.toNamed(
+      AppRoutes.pdfEditor,
+      arguments: {
+        'tool': tool,
+        'formData': _formData.clone(),
+        'docId': _docId,
+        'category': _docCategory,
+      },
+    );
+    if (updated is EditableFormData && mounted) {
+      setState(() => _formData = updated);
+    }
+  }
+
+  Future<void> _downloadPdf() async {
+    final bytes = buildPdfBytes(_formData);
+    final savedPath = await savePdfToDevice(bytes, _formData.title);
+    AppSnackbar.showSuccess(title: 'PDF Downloaded', message: 'Saved as $savedPath');
+  }
+
+  void _openMoreSheet() {
+    Get.bottomSheet(
+      Container(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        decoration: const BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.edit_outlined, color: AppColors.ink),
+              title: const Text('Edit PDF', style: TextStyle(fontWeight: FontWeight.w600)),
+              onTap: () {
+                Get.back();
+                _openEditor('Text');
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.download_outlined, color: AppColors.ink),
+              title: const Text('Download PDF', style: TextStyle(fontWeight: FontWeight.w600)),
+              onTap: () {
+                Get.back();
+                _downloadPdf();
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.send_outlined, color: AppColors.cyan),
+              title: const Text('Send via Fax', style: TextStyle(fontWeight: FontWeight.w600)),
+              onTap: () {
+                Get.back();
+                Get.toNamed(AppRoutes.addFaxDetails);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-          ),
-          SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.homepageBg,
+      body: SafeArea(
             child: Column(
               children: [
                 Padding(
@@ -25,7 +202,7 @@ class PreviewEditView extends StatelessWidget {
                   child: Row(
                     children: [
                       InkWell(
-                        onTap: () => Get.back(),
+                        onTap: () => Get.back(closeOverlays: true),
                         borderRadius: BorderRadius.circular(999),
                         child: Container(
                           width: 38,
@@ -36,52 +213,30 @@ class PreviewEditView extends StatelessWidget {
                       ),
                       const SizedBox(width: 14),
                       const Expanded(
-                        child: Text('Preview & Edit', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                        child: Text(
+                          'Preview & Edit',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.ink),
+                        ),
                       ),
-                      IconButton(onPressed: () => Get.toNamed(AppRoutes.pdfEditor), icon: const Icon(Icons.edit_outlined, size: 20, color: AppColors.ink)),
-                      IconButton(onPressed: () {}, icon: const Icon(Icons.refresh, size: 20, color: AppColors.ink)),
+                      IconButton(
+                        onPressed: () => _openEditor('Text'),
+                        icon: const Icon(Icons.edit_outlined, size: 20, color: AppColors.ink),
+                      ),
+                      IconButton(
+                        onPressed: () => AppSnackbar.showInfo(title: 'Preview', message: 'Document preview refreshed.'),
+                        icon: const Icon(Icons.refresh, size: 20, color: AppColors.ink),
+                      ),
                     ],
                   ),
                 ),
                 Expanded(
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        boxShadow: const [BoxShadow(color: Color(0x140A2540), blurRadius: 16, offset: Offset(0, 6))],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text('1040', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.ink)),
-                              Text('2024', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.ink)),
-                            ],
-                          ),
-                          const Text('U.S. Individual Income Tax Return', style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
-                          const Divider(height: 18, color: AppColors.border),
-                          _formLine('YOUR FIRST NAME', 'JOHN D.'),
-                          _formLine('HOME ADDRESS', '742 EVERGREEN TERRACE, APT 4B'),
-                          const Divider(height: 18, color: AppColors.border),
-                          _amountLine('1a  Wages, tips (W-2, box 1)', '\$64,850.00'),
-                          _amountLine('2b  Taxable interest', '\$142.30'),
-                          _amountLine('9   Total income', '\$64,992.30', highlight: AppColors.cyan),
-                          _amountLine('12  Standard deduction', '\$14,600.00'),
-                          _amountLine('15  Taxable income', '\$50,392.30'),
-                          _amountLine('34  Refund overpaid', '\$1,240.00', highlight: const Color(0xFF2E9E6B)),
-                          const SizedBox(height: 24),
-                          const Align(
-                            alignment: Alignment.centerRight,
-                            child: Text('John Doe', style: TextStyle(fontFamily: 'Georgia', fontStyle: FontStyle.italic, fontSize: 14, color: AppColors.cyan)),
-                          ),
-                        ],
-                      ),
+                    child: A4FormSheet(
+                      data: _formData,
+                      onSignatureTap: () => _openEditor('Sign'),
                     ),
                   ),
                 ),
@@ -89,7 +244,7 @@ class PreviewEditView extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
                   decoration: BoxDecoration(color: AppColors.primary, borderRadius: BorderRadius.circular(999)),
-                  child: const Text('1 / 8', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.white)),
+                  child: const Text('A4 · 1 / 1', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.white)),
                 ),
                 const SizedBox(height: 12),
                 Container(
@@ -99,10 +254,10 @@ class PreviewEditView extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _toolItem(Icons.text_fields, 'Text', () => Get.toNamed(AppRoutes.pdfEditor)),
-                      _toolItem(Icons.highlight, 'Highlight', () => Get.toNamed(AppRoutes.pdfEditor)),
-                      _toolItem(Icons.edit_outlined, 'Sign', () => Get.toNamed(AppRoutes.pdfEditor)),
-                      _toolItem(Icons.more_horiz, 'More', () {}),
+                      _toolItem(Icons.text_fields, 'Text', () => _openEditor('Text')),
+                      _toolItem(Icons.highlight, 'Highlight', () => _openEditor('Highlight')),
+                      _toolItem(Icons.edit_outlined, 'Sign', () => _openEditor('Sign')),
+                      _toolItem(Icons.more_horiz, 'More', _openMoreSheet),
                     ],
                   ),
                 ),
@@ -112,56 +267,34 @@ class PreviewEditView extends StatelessWidget {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: () {
-                        if (Get.arguments is String) {
-                          Get.toNamed(Get.arguments as String);
-                          return;
-                        }
-                        AppSnackbar.showSuccess(title: 'Saved', message: 'Changes saved to document.');
-                        Get.back();
-                      },
+                      onPressed: _isSaving ? null : _saveChanges,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: AppColors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(999)),
                       ),
-                      child: Text(
-                        Get.arguments is String ? 'Continue  →' : 'Save Changes  →',
-                        style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
-                      ),
+                      child: _isSaving
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: AppColors.white,
+                              ),
+                            )
+                          : Text(
+                              _nextRoute != null ? 'Continue  →' : 'Save Changes  →',
+                              style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+                            ),
                     ),
                   ),
                 ),
               ],
             ),
-          ),
-        ],
       ),
     );
   }
-
-  Widget _formLine(String label, String value) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: const TextStyle(fontSize: 8.5, color: AppColors.grey)),
-            Text(value, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.ink)),
-          ],
-        ),
-      );
-
-  Widget _amountLine(String label, String amount, {Color highlight = AppColors.ink}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(label, style: const TextStyle(fontSize: 10.5, color: AppColors.grey)),
-            Text(amount, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: highlight)),
-          ],
-        ),
-      );
 
   Widget _toolItem(IconData icon, String label, VoidCallback onTap) => InkWell(
         onTap: onTap,

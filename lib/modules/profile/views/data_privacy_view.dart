@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/profile_controller.dart';
 
@@ -13,13 +14,9 @@ class DataPrivacyView extends StatelessWidget {
   Widget build(BuildContext context) {
     return GetBuilder<ProfileController>(
       builder: (controller) {
-        return Scaffold(
-          body: Stack(
-            children: [
-              Positioned.fill(
-                child: Image.asset(AppAssets.homepageBg, fit: BoxFit.cover),
-              ),
-              SafeArea(
+        return AppBackgroundScaffold(
+          backgroundAsset: AppAssets.homepageBg,
+          body: SafeArea(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                   child: Column(
@@ -55,8 +52,6 @@ class DataPrivacyView extends StatelessWidget {
                   ),
                 ),
               ),
-            ],
-          ),
         );
       },
     );
@@ -129,9 +124,9 @@ class DataPrivacyView extends StatelessWidget {
 
   Widget _buildDataActionsCard(ProfileController controller) {
     final actions = [
-      (Icons.download_outlined, 'Download my data', () => controller.triggerDataAction('Download Data', 'Preparing your data export...')),
-      (Icons.chat_bubble_outline, 'Delete all chats', () => controller.triggerDataAction('Delete Chats', 'All chats deleted.', isError: true)),
-      (Icons.description_outlined, 'Delete all documents', () => controller.triggerDataAction('Delete Documents', 'All documents deleted.', isError: true)),
+      (Icons.download_outlined, 'Download my data', controller.exportMyData),
+      (Icons.chat_bubble_outline, 'Delete all chats', controller.deleteAllChats),
+      (Icons.description_outlined, 'Delete all documents', controller.deleteAllDocuments),
     ];
     return Container(
       decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(18)),

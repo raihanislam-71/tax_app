@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 
+import '../../../core/network/token_storage.dart';
 import '../../../routes/app_routes.dart';
 
 class SplashController extends GetxController {
@@ -12,8 +13,16 @@ class SplashController extends GetxController {
     super.onReady();
     _navigationTimer = Timer(
       const Duration(milliseconds: 1200),
-      () => Get.offAllNamed(AppRoutes.onboarding),
+      _navigate,
     );
+  }
+
+  void _navigate() {
+    if (TokenStorage.isLoggedIn) {
+      Get.offAllNamed(AppRoutes.home);
+    } else {
+      Get.offAllNamed(AppRoutes.onboarding);
+    }
   }
 
   @override

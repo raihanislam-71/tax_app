@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../routes/app_routes.dart';
+import '../../ai_chat/controllers/ai_chat_controller.dart';
 import '../models/home_models.dart';
 
 class RecentActivitiesSection extends StatelessWidget {
@@ -42,10 +43,25 @@ class RecentActivitiesSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 12),
-        for (int i = 0; i < activities.length; i++) ...[
-          _ActivityTile(item: activities[i]),
-          if (i < activities.length - 1) const SizedBox(height: 10),
-        ],
+        if (activities.isEmpty)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: const Text(
+              'No recent activities yet. Ask a tax question to get started!',
+              style: TextStyle(fontSize: 12.5, color: AppColors.grey),
+            ),
+          )
+        else
+          for (int i = 0; i < activities.length; i++) ...[
+            _ActivityTile(item: activities[i]),
+            if (i < activities.length - 1) const SizedBox(height: 10),
+          ],
       ],
     );
   }
@@ -59,7 +75,9 @@ class _ActivityTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () => Get.toNamed(AppRoutes.aiChat),
+      onTap: () => AiChatController.openChat(
+        arguments: item.id.isNotEmpty ? {'chatId': item.id} : null,
+      ),
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.all(14),

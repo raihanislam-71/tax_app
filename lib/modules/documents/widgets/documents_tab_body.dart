@@ -6,6 +6,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../routes/app_routes.dart';
 import '../controllers/documents_controller.dart';
 import '../models/document_item_model.dart';
+import 'document_more_menu.dart';
 import 'documents_empty_state.dart';
 import 'send_fax_banner_card.dart';
 
@@ -70,7 +71,7 @@ class DocumentsTabBody extends StatelessWidget {
                   DocumentsEmptyState(onUpload: controller.openUploadSheet)
                 else
                   for (final doc in items) ...[
-                    _documentCard(doc, () => controller.openDeleteSheet(doc)),
+                    _documentCard(doc, controller),
                     const SizedBox(height: 10),
                   ],
                 if (controller.selectedTabIndex == 1) ...[
@@ -112,9 +113,9 @@ class DocumentsTabBody extends StatelessWidget {
     );
   }
 
-  Widget _documentCard(DocumentItemModel doc, VoidCallback onMenuTap) {
+  Widget _documentCard(DocumentItemModel doc, DocumentsController controller) {
     return InkWell(
-      onTap: () => Get.toNamed(AppRoutes.previewEdit),
+      onTap: () => Get.toNamed(AppRoutes.previewEdit, arguments: doc),
       borderRadius: BorderRadius.circular(18),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -153,10 +154,7 @@ class DocumentsTabBody extends StatelessWidget {
               ],
             ),
           ),
-          IconButton(
-            onPressed: onMenuTap,
-            icon: const Icon(Icons.more_horiz, color: AppColors.grey),
-          ),
+          DocumentMoreMenu(doc: doc, controller: controller),
         ],
       ),
       ),

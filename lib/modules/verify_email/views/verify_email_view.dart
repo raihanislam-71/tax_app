@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../../../core/constants/app_assets.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_text_styles.dart';
+import '../../../core/widgets/app_background_scaffold.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../controllers/verify_email_controller.dart';
 import '../widgets/otp_code_input_row.dart';
@@ -16,16 +17,9 @@ class VerifyEmailView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SizedBox.expand(
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage(AppAssets.loginBackground),
-              fit: BoxFit.cover,
-            ),
-          ),
-          child: SafeArea(
+    return AppBackgroundScaffold(
+      backgroundAsset: AppAssets.loginBackground,
+      body: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
@@ -59,6 +53,7 @@ class VerifyEmailView extends StatelessWidget {
                               PrimaryButton(
                                 label: 'Verify Email',
                                 height: 52,
+                                isLoading: controller.isLoading,
                                 onPressed: controller.verifyEmail,
                               ),
                               const SizedBox(height: 20),
@@ -73,8 +68,6 @@ class VerifyEmailView extends StatelessWidget {
                 );
               },
             ),
-          ),
-        ),
       ),
     );
   }

@@ -30,7 +30,6 @@ import '../modules/generic/generic_view.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/login/views/login_view.dart';
 import '../modules/new_chat/views/new_chat_view.dart';
-import '../modules/notifications/views/notification_updates_view.dart';
 import '../modules/notifications/views/notifications_view.dart';
 import '../modules/onboarding/views/onboarding_view.dart';
 import '../modules/privacy_policy/bindings/privacy_policy_binding.dart';
@@ -98,10 +97,6 @@ abstract final class AppPages {
     GetPage<void>(
       name: AppRoutes.notifications,
       page: () => const NotificationsView(),
-    ),
-    GetPage<void>(
-      name: AppRoutes.notificationUpdates,
-      page: () => const NotificationUpdatesView(),
     ),
     GetPage<void>(name: AppRoutes.aiChat, page: () => const AiChatView()),
     GetPage<void>(name: AppRoutes.newChat, page: () => const NewChatView()),
